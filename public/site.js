@@ -14,9 +14,35 @@ if(document.body.dataset.inventory==='yes'){
 }
 
 
-const museumHero=document.querySelector('.shop-home-hero');
-if(museumHero && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-  let waiting=false;
-  function moveBackdrop(){museumHero.style.setProperty('--museum-drift', Math.min(scrollY*.12,48)+'px');waiting=false}
-  window.addEventListener('scroll',()=>{if(!waiting && scrollY<museumHero.offsetHeight+100){waiting=true;requestAnimationFrame(moveBackdrop)}},{passive:true});
+const museumHero = document.querySelector('.museum-hero-canvas');
+if (museumHero && !navigator.connection?.saveData) {
+  const loadMuseum = () => import('/museum/walk.js').catch(() => {
+    museumHero.hidden = true;
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        loadMuseum();
+      }
+    });
+    observer.observe(museumHero);
+  } else {
+    loadMuseum();
+  }
+}
+
+// Animate once on entry. Deep links, keyboard focus and pages without JS stay readable.
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion:no-preference)').matches) {
+  const arrivals = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const section = entry.target;
+      arrivals.unobserve(section);
+      if (section.matches(':target,:focus-within')) continue;
+      section.classList.add('era-arriving');
+      section.addEventListener('animationend', () => section.classList.remove('era-arriving'), {once:true});
+    }
+  }, {threshold:.08});
+  document.querySelectorAll('[data-money-era]').forEach(section => arrivals.observe(section));
 }

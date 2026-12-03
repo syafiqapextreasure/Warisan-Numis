@@ -1,9 +1,10 @@
+import { moneyEras } from './money-history.mjs';
 import { bnm, channels, posts } from './editorial-content.mjs';
+import { articleResearch } from './editorial-research.mjs';
 import { imageSrcset, responsiveImageAttributes } from './responsive-images.mjs';
 
 const titles = {
   blog: ['Setiap wang, sebuah cerita.', 'Every note has a story.'],
-  galeri: ['Galeri Warisan Numis', 'Warisan Numis Gallery'],
   sejarah: ['Jejak Evolusi Wang Malaysia', 'The Evolution of Malaysian Money'],
   'tentang-kami': ['Menjaga cerita di sebalik setiap wang.', 'Preserving the story behind every note.'],
   'cara-membeli': ['Cara Membeli', 'How to Buy'],
@@ -17,7 +18,6 @@ const titles = {
 
 const intro = {
   blog: ['Kisah, panduan dan vlog dari dunia numismatik.', 'Stories, guides and videos from the world of numismatics.'],
-  galeri: ['Terokai sejarah wang melalui ruang pameran maya.', 'Explore the history of money through a virtual exhibition.'],
   sejarah: ['Satu perjalanan melalui zaman, pengeluar dan reka bentuk.', 'A journey through eras, issuers and designs.'],
   'cara-membeli': ['Pilih koleksi. Semak butiran. Hubungi kami.', 'Choose an item. Check the details. Get in touch.'],
   penghantaran: ['Semak butiran penghantaran sebelum membuat bayaran.', 'Check delivery details before paying.'],
@@ -96,20 +96,19 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   const postCard = (post) => {
     const href = post.href ?? path('blog/' + post.slug);
     const label = post.title[loc];
-    return `<article class="ed-card ed-panel" data-entry data-kind="${post.kind}"><a class="ed-card-image" href="${href}" aria-label="${label}">${photo(post.art, 'loading="lazy"', editorialCardSizes)}</a><div><p class="ed-kicker">${categories[post.kind] ?? t('Galeri', 'Gallery')}</p><h3><a href="${href}">${label}</a></h3><a class="ed-textlink" href="${href}">${post.href ? t('Lihat Galeri', 'View gallery') : read} <span aria-hidden="true">›</span></a></div></article>`;
+    return `<article class="ed-card ed-panel" data-entry data-kind="${post.kind}"><a class="ed-card-image" href="${href}" aria-label="${label}">${photo(post.art, 'loading="lazy"', editorialCardSizes)}</a><div><p class="ed-kicker">${categories[post.kind]}</p><h3><a href="${href}">${label}</a></h3><a class="ed-textlink" href="${href}">${read} <span aria-hidden="true">›</span></a></div></article>`;
   };
   const filter = (placeholder, options) => `<div class="ed-filter" hidden><label class="ed-search">${icon('search')}<input type="search" data-ed-search placeholder="${placeholder}" aria-label="${placeholder}"></label><div class="ed-actions" role="group" aria-label="${t('Tapis mengikut topik', 'Filter by topic')}">${[['all', t('Semua', 'All')], ...options].map(([key, label]) => `<button type="button" class="ed-btn" data-ed-filter="${key}" aria-pressed="${key === 'all'}">${label}</button>`).join('')}</div></div>`;
   const results = () => `<p class="ed-empty" data-ed-empty role="status" hidden>${t('Tiada padanan. Cuba kata carian lain atau pilih Semua.', 'No matches. Try another search term or choose All.')}</p>`;
 
   function blog() {
     const [feature, ...entries] = posts;
-    const gallery = { kind: 'history', art: 'rooms', title: [titles.galeri[0], titles.galeri[1]], href: path('galeri') };
     return `${hero(title, undefined, 'ed-center')}
       <div data-ed-directory>
         ${filter(t('Cari artikel atau video', 'Search articles or videos'), Object.entries(categories))}
         <article data-entry data-kind="video" class="ed-feature ed-panel">${photo('feature', '', '(max-width: 760px) 94vw, 58vw')}<div><p class="ed-kicker">${t('Artikel Pilihan', 'Featured article')}</p><h2>${feature.title[loc]}</h2><p>${feature.intro[loc]}</p>${link('blog/' + feature.slug, read, true)}</div></article>
         ${motif(t('Daripada Arkib Kami', 'From Our Archive'))}
-        <div class="ed-grid ed-grid-3">${[...entries.slice(0, 5), gallery, ...entries.slice(5)].map(postCard).join('')}</div>
+        <div class="ed-grid ed-grid-3">${entries.map(postCard).join('')}</div>
         ${results()}
       </div>${callout(t('Temui koleksi berkaitan.', 'Discover the collection.'), '', collection())}`;
   }
@@ -117,48 +116,51 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   function article() {
     const post = posts.find((entry) => entry.slug === slug);
     if (!post) return `${hero()}${link('blog', t('Kembali ke Blog', 'Back to blog'))}`;
-    const rubric = post.sections.map((row, i) => `<a href="#bahagian-${i+1}">${row[loc]} <span aria-hidden="true">›</span></a>`).join('');
-    const inside = post.sections.map((row, i) => `<section id="bahagian-${i+1}"><h2>${row[loc]}</h2><p>${row[2+loc]}</p>
-      ${post.hero && i === 1 ? `<div class="ed-grid ed-grid-2 ed-examples"><figure>${photo('crease', 'loading="lazy"', '(max-width: 760px) 46vw, 32vw')}<figcaption>${t('Contoh lipatan', 'Illustration of a fold')}</figcaption></figure><figure>${photo('tear', 'loading="lazy"', '(max-width: 760px) 46vw, 32vw')}<figcaption>${t('Contoh keadaan tepi', 'Illustration of edge condition')}</figcaption></figure></div>` : ''}</section>`).join('');
-    return `<p class="ed-crumb"><a href="${path('blog')}">Blog</a> <span aria-hidden="true">‹</span> ${categories[post.kind]}</p>
+    const { sections, sources, graphic } = articleResearch[slug];
+    const sourceLinks = sources.map(([ms, english, href]) => `<li><a href="${esc(href)}">${esc(t(ms, english))}</a></li>`).join('');
+    const sourceArchive = post.source && !sources.some((source) => source[2] === post.source)
+      ? `<li><a href="${esc(post.source)}">${t('Warisan Numismatic House • catatan asal','Warisan Numismatic House • original post')}</a></li>` : '';
+    const videoTitle = t('Tonton WNH Vlog 2', 'Watch WNH Vlog 2');
+    const video = post.videoId ? `<section class="ed-article-video" id="video">
+      <h2>${videoTitle}</h2>
+      <div class="ed-video-frame"><iframe src="https://www.tiktok.com/player/v1/${esc(post.videoId)}?autoplay=0&amp;controls=1&amp;closed_caption=1&amp;rel=0" title="${esc(post.title[loc])} · Warisan Numismatic House" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>
+      <p><a href="${esc(post.videoUrl)}">${t('Buka video di TikTok', 'Open the video on TikTok')}</a> · <a href="${esc(post.source)}">${t('Buka catatan asal WNH', 'Open the original WNH post')}</a></p>
+    </section>` : '';
+    const graphicItems = graphic.entries.map(([mark, ms, english, description, descriptionEn]) => `<li>
+      <span class="ed-graphic-mark">${esc(mark)}</span><strong>${esc(t(ms, english))}</strong>
+      <span class="ed-graphic-copy">${esc(t(description, descriptionEn))}</span>
+    </li>`).join('');
+    const infographic = `<figure class="ed-article-graphic ed-graphic-${graphic.type}" id="ringkasan">
+      <figcaption><h2>${esc(graphic.title[loc])}</h2></figcaption><ol role="list">${graphicItems}</ol>
+    </figure>`;
+    const contents = [
+      ...(post.videoId ? [['video', videoTitle]] : []),
+      ['ringkasan', graphic.title[loc]],
+      ...sections.map((row, i) => [`bahagian-${i+1}`, row[loc]]),
+      ['rujukan', t('Rujukan','References')]
+    ].map(([id, name]) => `<a href="#${id}">${esc(name)} <span aria-hidden="true">›</span></a>`).join('');
+    const inside = sections.map(([ms, english, source, paragraphs], i) => `<section id="bahagian-${i+1}">
+      <h2>${esc(t(ms, english))}</h2>${paragraphs.map((line) => `<p>${esc(line[loc])}</p>`).join('')}
+      <p class="ed-section-source"><a href="${esc(sources[source][2])}">${esc(sources[source][loc])} <span aria-hidden="true">↗</span></a></p>
+    </section>`).join('');
+    const related = posts.filter((entry) => entry.kind === post.kind && entry !== post);
+    const recommendations = [...related, ...posts.filter((entry) => entry !== post && !related.includes(entry))].slice(0, 2);
+    return `<p class="ed-crumb"><a href="${path('blog')}">Blog</a> <span aria-hidden="true">›</span> ${categories[post.kind]}</p>
       <header class="ed-hero ed-center ed-article-heading"><div class="ed-hero-copy"><p class="ed-kicker">${categories[post.kind]}</p><h1>${post.title[loc]}</h1></div></header>
-      <figure class="ed-article-image">${post.kind === 'video' ? '<img src="/media/vlog2-editorial.webp" alt="">' : photo(post.hero ?? post.art)}<figcaption>${post.kind === 'video' ? 'Warisan Numis · ' : ''}${t('Ilustrasi editorial', 'Editorial illustration')}</figcaption></figure>
-      <div class="ed-layout"><article class="ed-prose"><p class="ed-lead">${post.intro[loc]}</p>${inside}
-      <section class="ed-references"><h2>${t('Rujukan', 'References')}</h2><div class="ed-actions">${btn(post.source, post.kind === 'video' ? t('Tonton di blog asal', 'Watch on the original blog') : t('Buka sumber asal', 'Open the original source'), true)}${post.reference ? btn(post.reference, 'Bank Negara Malaysia') : ''}</div></section></article>
-      <aside class="ed-sidebar ed-panel"><h2>${t('Dalam Artikel Ini', 'In This Article')}</h2><nav aria-label="${t('Kandungan artikel', 'Article contents')}">${rubric}</nav></aside></div>
-      ${motif(t('Artikel Berkaitan', 'Related Articles'))}<div class="ed-grid ed-grid-2">${posts.filter((entry) => entry !== post).slice(0, 2).map(postCard).join('')}</div>
+      <div class="ed-article-image">${post.videoId ? '<img src="/media/vlog2-editorial.webp" alt="">' : photo(post.hero ?? post.art)}</div>
+      <div class="ed-layout ed-article-layout"><article class="ed-prose"><p class="ed-lead">${post.intro[loc]}</p>
+      ${video}${infographic}${inside}
+      <section class="ed-references" id="rujukan"><h2>${t('Rujukan', 'References')}</h2><ul>${sourceLinks}${sourceArchive}</ul></section></article>
+      <aside class="ed-sidebar ed-panel"><h2>${t('Dalam Artikel Ini', 'In This Article')}</h2><nav aria-label="${t('Kandungan artikel', 'Article contents')}">${contents}</nav></aside></div>
+      ${motif(t('Artikel Berkaitan', 'Related Articles'))}<div class="ed-grid ed-grid-2">${recommendations.map(postCard).join('')}</div>
       <div class="ed-actions ed-justify-center">${link('blog', t('Lihat semua artikel', 'View all articles'), true)}</div>`;
   }
 
-  const rooms = [
-    ['notes', 'duit-kertas', 'Duit Kertas', 'Banknotes', 'Lihat reka bentuk dan siri wang kertas Malaysia.', 'Explore the designs and series of Malaysian banknotes.', 'kategori/duit-kertas'],
-    ['coinroom', 'syiling', 'Syiling', 'Coins', 'Terokai koleksi syiling dan catatan numismatik.', 'Explore the coin collection and numismatic notes.', 'kategori/syiling'],
-    ['historyroom', 'jejak-sejarah', 'Jejak Sejarah', 'Money History', 'Ikuti perubahan wang Malaysia merentasi zaman.', 'Follow Malaysian money across eras.', 'sejarah']
-  ];
-
-  function gallery() {
-    const hotspots = rooms.map(([, id, ms, english]) => `<a class="ed-hotspot" href="#${id}">${t(ms, english)}</a>`).join('');
-    return `${hero(title, undefined, 'ed-center ed-short')}
-      <figure class="ed-gallery-photo ed-panel"><div class="ed-gallery-scene">${photo('gallery')}<nav aria-label="${t('Ruang pameran', 'Exhibition rooms')}">${hotspots}</nav></div><figcaption>${t('Ilustrasi galeri maya', 'Virtual gallery illustration')}</figcaption>
-        <div class="ed-actions">${btn('#ruang-pameran', t('Lihat Pameran', 'View exhibitions'), true)}${link('koleksi', t('Langkau ke Koleksi', 'Skip to the collection'))}</div></figure>
-      <div id="ruang-pameran">${motif(t('Pilih Ruang Pameran', 'Choose an Exhibition Room'))}</div>
-      <div class="ed-grid ed-grid-3">${rooms.map(([image, id, ms, english, info, infoEn, route]) => `
-        <article id="${id}" class="ed-card ed-room ed-panel">${photo(image, 'loading="lazy"', id === 'jejak-sejarah' ? '(max-width: 450px) 94vw, (max-width: 760px) 46vw, 31vw' : editorialCardSizes)}<div><h3>${t(ms, english)}</h3><p>${t(info, infoEn)}</p>${link(route, t('Terokai', 'Explore'), true)}</div></article>`).join('')}</div>
-      ${callout(t('Setiap objek menyimpan cerita.', 'Every object holds a story.'), '', link('sejarah', t('Baca Kisah', 'Read the story')) + collection())}`;
-  }
-
   function history() {
-    const chapters = [
-      ['sultan', 'Kesultanan Melayu', 'Malay Sultanates', 'Lihat catatan arkib mengenai syiling Kesultanan Melayu.', 'Explore an archive story about coins of the Malay Sultanates.', path('blog/syiling-kesultanan-melayu')],
-      ['colonial', 'Zaman Kolonial', 'Colonial Era', 'Ketahui tentang wang yang dikeluarkan oleh lembaga mata wang Malaya dan British Borneo.', 'Learn about currency issued by the Board of Commissioners of Currency Malaya and British Borneo.', bnm],
-      ['occupation', 'Pendudukan Jepun', 'Japanese Occupation', 'Wang zaman pendudukan menjadi subjek vlog dan catatan dalam arkib Warisan Numismatic House.', 'Occupation money is the subject of a vlog and stories in the Warisan Numismatic House archive.', path('blog/duit-penjajahan-jepun')],
-      ['bank', 'Era Bank Negara', 'Bank Negara Era', 'Pada Jun 1967 Bank Negara Malaysia mula menerbitkan siri wang kertasnya sendiri.', 'In June 1967 Bank Negara Malaysia began issuing its own banknote series.', path('blog/duit-kertas-pertama-malaysia')],
-      ['current', 'Kini', 'Today', 'Bandingkan siri lama dan wang edaran melalui rujukan rasmi Bank Negara Malaysia.', 'Compare past series and circulating currency using Bank Negara Malaysia’s reference.', 'https://www.bnm.gov.my/en/our-roles/banknotes-coins']
-    ];
     return `${hero(title, undefined, 'ed-center ed-history-hero')}
-      <div class="ed-history-strip">${chapters.map(([key]) => photo(key, '', '18vw')).join('')}</div>
-      <nav class="ed-era-nav ed-panel" aria-label="${t('Pilih zaman', 'Choose an era')}">${chapters.map(([id, ms, english]) => `<a href="#era-${id}">${icon('note')} ${t(ms, english)}</a>`).join('')}</nav>
-      <ol class="ed-timeline">${chapters.map(([image, ms, english, info, infoEn, href]) => `<li id="era-${image}">${photo(image, 'loading="lazy"', editorialTimelineSizes)}${panel(`<h2>${t(ms, english)}</h2><p>${t(info, infoEn)}</p><a class="ed-textlink" href="${href}">${t('Baca Kisah', 'Read the story')} <span aria-hidden="true">›</span></a>`)}</li>`).join('')}</ol>
+      <div class="ed-history-strip">${moneyEras.map(({id}) => photo(id, '', '18vw')).join('')}</div>
+      <nav class="ed-era-nav ed-panel" aria-label="${t('Pilih zaman', 'Choose an era')}">${moneyEras.map(era => `<a href="#era-${era.id}"><small>${era.date[loc]}</small>${era.title[loc]}</a>`).join('')}</nav>
+      <ol class="ed-timeline ed-money-timeline">${moneyEras.map(era => `<li data-money-era id="era-${era.id}">${photo(era.id, 'loading="lazy"', editorialTimelineSizes)}${panel(`<p class="milestone-date">${era.date[loc]}</p><h2>${era.title[loc]}</h2><p>${era.detail[loc]}</p><div class="era-sources">${era.story ? `<a class="ed-textlink" href="${path('blog/' + era.story)}">${read} ›</a>` : ''}<a href="${era.source}">${era.publisher} ↗</a></div>`)}</li>`).join('')}</ol>
       <div class="ed-actions ed-justify-center">${link('blog', t('Baca Blog', 'Read the blog'), true)} ${collection()}</div>`;
   }
 
@@ -166,10 +168,10 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
     return `${hero()}
       <section class="ed-feature ed-panel">${photo('exhibition', '', '(max-width: 760px) 94vw, 47vw')}<div><h2>${t('Daripada minat, menjadi warisan.', 'From a passion to a legacy.')}</h2>
       <p>${t('Warisan Numis menghimpunkan cerita dan koleksi wang lama daripada Warisan Numismatic House.', 'Warisan Numis brings together stories and currency collections from Warisan Numismatic House.')}</p>
-      <p>${t('Terokai wang kertas, syiling dan catatan numismatik dalam blog serta galeri kami.', 'Discover banknotes, coins and numismatic articles in our blog and gallery.')}</p></div></section>
+      <p>${t('Terokai wang kertas, syiling dan catatan numismatik dalam blog dan muzium maya kami.', 'Discover banknotes, coins and numismatic articles in our blog and virtual museum.')}</p></div></section>
       <div class="ed-grid ed-grid-3 ed-values">
       ${panel(icon('search') + `<h3>${t('Jelas tentang keadaan', 'Clear about condition')}</h3><p>${t('Rujuk gambar dan keterangan item sebelum bertanya.', 'Review item photos and descriptions before enquiring.')}</p>`)}
-      ${panel(icon('book') + `<h3>${t('Menghargai sejarah', 'An appreciation of history')}</h3><p>${t('Terokai kisah di sebalik koleksi dalam blog dan galeri.', 'Discover the stories behind collections in the blog and gallery.')}</p>`)}
+      ${panel(icon('book') + `<h3>${t('Menghargai sejarah', 'An appreciation of history')}</h3><p>${t('Terokai kisah di sebalik koleksi dalam blog dan muzium maya.', 'Discover the stories behind collections in the blog and virtual museum.')}</p>`)}
       ${panel(icon('chat') + `<h3>${t('Berhubung secara langsung', 'Speak with us directly')}</h3><p>${t('Hubungi kami untuk bertanya tentang item dan penghantaran.', 'Contact us to ask about items and delivery.')}</p>`)}</div>
       <section class="ed-heritage"><h2>${t('Duit Lama, Sejarah Warisan Kita', 'Old Money, Our Shared Heritage')}</h2></section>
       ${motif(t('Ikuti Warisan Numis', 'Follow Warisan Numis'))}${channelLinks()}
@@ -281,7 +283,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
         <div class="ed-actions">${contact()}</div></div></div>`;
   }
   const pages = {
-    blog, artikel: article, galeri: gallery, sejarah: history, 'tentang-kami': about,
+    blog, artikel: article, sejarah: history, 'tentang-kami': about,
     'cara-membeli': buy, penghantaran: delivery, pemulangan: returns, 'soalan-lazim': questions,
     'hubungi-kami': contactPage, privasi: policy, terma: policy
   };

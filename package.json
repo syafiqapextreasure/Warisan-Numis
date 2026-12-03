@@ -7,9 +7,14 @@
     "dev": "node --watch dev.mjs",
     "dev:worker": "wrangler dev",
     "deploy": "wrangler deploy",
-    "check": "node --test inventory.test.mjs"
+    "check": "node --test inventory.test.mjs",
+    "build:museum": "esbuild museum/walk.js --bundle --minify --format=esm --legal-comments=eof --outfile=public/museum/walk.js"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "wrangler": "^4.60.0"
+  },
+  "dependencies": {
+    "three": "0.187.0"
   }
 }

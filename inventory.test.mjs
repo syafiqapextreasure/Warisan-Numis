@@ -23,3 +23,36 @@ test('edit notification validates the timestamp and signature',async()=>{
  const ts=String(Date.now());assert.equal((await notify(ts,'incorrect')).status,403);assert.equal((await notify(ts,await signature('fixture','refresh:'+ts))).status,200);
 });
 
+
+test('published admin rows require a price, an image and valid available quantity',async()=>{
+ const {validated}=await import('./catalog-fields.mjs');
+ const upload='/product-media/60978ee4-586d-4e7c-888b-f1c98972bbe6.webp';
+ assert.equal(cleanRows([validated({...row,image:upload})])[0].image,upload);
+ assert.throws(()=>validated({...row,qty:0}));
+ assert.throws(()=>validated({...row,image:'javascript:invalid'}));
+ assert.equal(validated({...row,publication:'DRAFT',image:'',qty:0}).publication,'DRAFT');
+});
+
+test('the store switches from examples once, enforces conflicts and removes hidden items',async()=>{
+ const {DatabaseSync}=await import('node:sqlite');
+ const {Inventory}=await import('./inventory.mjs');
+ const sql=new DatabaseSync(':memory:');
+ const storage={
+   sql:{exec(query,...args){const result=sql.prepare(query).all(...args);return {toArray:()=>result,one:()=>result[0]}}},
+   transactionSync(fn){sql.exec('BEGIN');try{const result=fn();sql.exec('COMMIT');return result}catch(e){sql.exec('ROLLBACK');throw e}}
+ };
+ try{
+   const inventory=new Inventory({storage},{});
+   const api=(path,data)=>inventory.fetch(new Request('https://internal/'+path,data?{method:'POST',body:JSON.stringify(data)}:{}));
+   const view=async()=>(await api('read')).json();
+   const rows=async()=>(await(await api('manage-list')).json()).rows;
+   assert.equal((await view()).demo,true);
+   assert.equal((await api('manage-save',{row,originalSku:null,version:null})).status,200);
+   assert.deepEqual((await view()).items.map(x=>x.sku),[row.sku]);
+   const saved=(await rows()).find(x=>x.sku===row.sku);
+   assert.equal((await api('manage-save',{row:{...row,sku:'NEW-ID'},originalSku:row.sku,version:'old'})).status,409);
+   assert.equal((await api('manage-save',{row:{...row,sku:'NEW-ID',publication:'DRAFT'},originalSku:row.sku,version:saved._version})).status,200);
+   const publicView=await view();assert.equal(publicView.demo,false);assert.deepEqual(publicView.items,[]);
+   assert((await rows()).some(x=>x.sku==='NEW-ID'));
+ }finally{sql.close()}
+});

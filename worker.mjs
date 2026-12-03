@@ -1,6 +1,8 @@
+import {admin, publicImage} from './admin.mjs';
 import {shop,demoItems} from './shop.mjs';
 import {editorial,editorialTitle,hasArticle} from './editorial.mjs';
 import {posts} from './editorial-content.mjs';
+import {museumPage} from './museum/page.mjs';
 import {escape,frame,names} from './layout.mjs';
 import {signature,snapshot} from './inventory.mjs';
 export {Inventory} from './inventory.mjs';
@@ -20,6 +22,10 @@ function sitemap(origin,items) {
 }
 async function handler(request,env) {
  const url=new URL(request.url), path=url.pathname, origin=env.SITE_ORIGIN?new URL(env.SITE_ORIGIN).origin:url.origin;
+ if(path==='/admin'||path.startsWith('/admin/')){
+   try{return await admin(request,env)}catch{return Response.json({error:'The catalogue service is unavailable. Check the inventory connection and reload before retrying.'},{status:503,headers:jsonHeaders})}
+ }
+ if(path.startsWith('/product-media/'))return publicImage(request,env);
  if(path==='/api/inventory/refresh'){
    if(request.method!=='POST'||!live(env))return new Response('',{status:404});
    const {ts,mac}=await request.json().catch(()=>({}));
@@ -27,14 +33,16 @@ async function handler(request,env) {
    const result=await snapshot(env,true);return Response.json({ok:!result.failed},{status:result.failed?503:200});
  }
  if(!['GET','HEAD'].includes(request.method)) return new Response('',{status:405,headers:{Allow:'GET, HEAD'}});
- if(path==='/robots.txt')return new Response('User-agent: *\nDisallow: /api/\nDisallow: /*/beli/\nSitemap: '+origin+'/sitemap.xml\n');
- if(path==='/api/inventory/version'){return Response.json({version:live(env)?version(await snapshot(env)):'demo'},{headers:jsonHeaders})}
- if(path==='/sitemap.xml') return sitemap(origin,live(env)?(await snapshot(env)).items:[]);
+ if(path==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*/beli/\nSitemap: '+origin+'/sitemap.xml\n');
+ if(path==='/api/inventory/version'){return Response.json({version:env.INVENTORY?version(await snapshot(env)):'demo'},{headers:jsonHeaders})}
+ if(path==='/sitemap.xml'){const data=env.INVENTORY?await snapshot(env):null;return sitemap(origin,data&&!data.demo?data.items:[])}
  if(path==='/'||path.endsWith('/')||path.endsWith('.html')){
    url.pathname=path==='/'?'/ms':path.replace(/(?:\.html|\/+)$|^$/,'');return Response.redirect(url,301);
  }
  if(!/^\/(ms|en)(?:\/|$)/.test(path))return env.ASSETS.fetch(request);
  const [,lang,segment='',encodedSlug,...rest]=path.split('/');
+ if(segment==='galeri' && encodedSlug===undefined){url.pathname='/'+lang+'/galeri/3d';return Response.redirect(url,301)}
+ if(segment==='galeri' && encodedSlug==='3d' && !rest.length) return html(museumPage(lang==='en'));
  let slug='';try{slug=decodeURIComponent(encodedSlug||'')}catch{return new Response('Invalid URL',{status:400})}
  const en=lang==='en', tr=(a,b)=>en?b:a, base='/'+lang;
  const alias=segment==='sejarah-wang'&&!slug?'sejarah':segment==='koleksi'&&slug==='duit-kertas-malaysia'?'kategori/duit-kertas':segment==='kategori'&&slug==='duit-kertas-malaysia'?'kategori/duit-kertas':null;
@@ -45,27 +53,28 @@ async function handler(request,env) {
  let valid=!rest.length && (scoped?Boolean(slug):!slug) && (Object.hasOwn(names,page)||page==='beli');
  if(page==='artikel')valid=valid&&hasArticle(slug);
  if(page==='kategori')valid=valid&&Object.hasOwn(categories,slug);
- const isShop=collectionPages.has(page),demo=!live(env);
- const data=valid&&(isShop||page==='beli')&&!demo?await snapshot(env,page==='beli'):{items:demo?demoItems:[],revision:0,verified:Date.now()};
+ const isShop=collectionPages.has(page);
+ const data=valid&&(isShop||page==='beli')&&env.INVENTORY?await snapshot(env,page==='beli'):{items:demoItems,revision:0,verified:Date.now(),demo:true};
+ const demo=!!data.demo;
  const items=data.items.map(i=>({...i,title:en?(i.title_en||i.title):i.title,description:en?(i.description_en||i.description):i.description,status:!demo&&stale(data)&&i.status==='AVAILABLE'?'UNKNOWN':i.status}));
  const item=items.find(i=>i.sku===slug);
  if(page==='item'&&!item)valid=false;
  const whatsapp=phone(env);
  let title=(names[page]||['Page','Page'])[+en],description=tr('Découvrez'.replace('Découvrez','Découvrez'),''); // overwritten below
  let content,status=200,shareImage;
- const ctx={en,slug,page,path,origin,items,item,whatsapp,demo,isShop,revision:demo?'demo':version(data),poll:isShop&&!demo};
+ const ctx={en,slug,page,path,origin,items,item,whatsapp,demo,isShop,revision:env.INVENTORY?version(data):'demo',poll:isShop&&!!env.INVENTORY};
  const msg=(head,body,action)=>`<section class="service-message"><h1>${escape(head)}</h1><p>${escape(body)}</p>${action||''}</section>`;
  const back=`<a href="${base}/koleksi">${tr('Lihat koleksi','Browse collection')}</a>`;
  if(!valid){status=404;title=tr('Halaman tidak ditemui','Page not found');content=msg(title,tr('Terokai koleksi atau cari item lain.','Explore the collection or search for another item.'),back)}
  else if(page==='beli'){
    title=tr('Pertanyaan koleksi','Collection enquiry');
-   if(demo)content=msg(title,tr('Ini ialah paparan contoh. Semak senarai semasa di kedai Warisan Numis.','This is a sample collection. See current listings at Warisan Numis.'),'<a href="https://www.carousell.com.my/u/wnhnotes89/">Warisan Numis · Carousell</a>');
+   if(demo&&!whatsapp)content=msg(title,tr('Ini ialah paparan contoh. Semak senarai semasa di kedai Warisan Numis.','This is a sample collection. See current listings at Warisan Numis.'),'<a href="https://www.carousell.com.my/u/wnhnotes89/">Warisan Numis · Carousell</a>');
    else if(data.failed||!item||item.status!=='AVAILABLE'||!whatsapp){
      status=data.failed?503:item?409:404;content=msg(title,tr('Pembelian item ini belum dapat disahkan.','We cannot confirm this item for purchase.'),whatsapp?`<a href="${whatsapp}">${tr('Tanya ketersediaan','Ask about availability')}</a>`:back);
    }else if(url.searchParams.get('price')===null||Number(url.searchParams.get('price'))!==item.price){
      content=msg(title,tr('Harga semasa ialah ','The current price is ')+'RM'+item.price.toFixed(2),`<a href="?price=${item.price}">${tr('Teruskan ke WhatsApp','Continue to WhatsApp')}</a>`);
    }else {
-     const message=tr('Salam Warisan Numis, saya berminat dengan','Hello Warisan Numis, I am interested in')+' '+item.title+' · '+item.sku+' · '+item.grade+' · RM'+item.price.toFixed(2)+'\n'+origin+base+'/item/'+encodeURIComponent(item.sku)+'\n'+tr('Boleh sahkan stok dan penghantaran?','Please confirm stock and delivery.');
+     const message=(demo?tr('Salam Warisan Numis, saya melihat item ini dalam pratonton katalog. Boleh semak koleksi yang tersedia?','Hello Warisan Numis, I saw this item in the catalogue preview. Could you check what is available?'):tr('Salam Warisan Numis, saya berminat dengan','Hello Warisan Numis, I am interested in'))+' '+item.title+' · '+item.sku+' · '+item.grade+' · RM'+item.price.toFixed(2)+'\n'+origin+base+'/item/'+encodeURIComponent(item.sku)+'\n'+tr('Boleh sahkan stok dan penghantaran?','Please confirm stock and delivery.');
      return new Response(null,{status:302,headers:{Location:whatsapp+'?text='+encodeURIComponent(message),...jsonHeaders}});
    }
  }else if(isShop){content=shop(page,ctx);if(page==='item'){title=item.title;shareImage=item.image}if(page==='kategori')title=categories[slug][+en];}
