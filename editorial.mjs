@@ -1,4 +1,5 @@
 import { bnm, channels, posts } from './editorial-content.mjs';
+import { imageSrcset, responsiveImageAttributes } from './responsive-images.mjs';
 
 const titles = {
   blog: ['Setiap wang, sebuah cerita.', 'Every note has a story.'],
@@ -35,7 +36,18 @@ const img = (name) => '/media/ed-' + name + '.webp';
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
 ));
-const photo = (name, attrs = '') => `<img src="${img(name)}" alt="" ${attrs}>`;
+const photo = (name, attrs = '', sizes = '94vw') => {
+  const path = img(name);
+  return `<img src="${path}"${responsiveImageAttributes(path, sizes)} alt="" ${attrs}>`;
+};
+const editorialCardSizes = '(max-width: 760px) 46vw, 31vw';
+const editorialHalfSizes = '(max-width: 450px) 94vw, 46vw';
+const editorialTimelineSizes = '(max-width: 450px) 94vw, 44vw';
+function heroArt(name) {
+  const path = img(name);
+  const small = imageSrcset(path) ? `url('/media/small/ed-${name}.webp')` : `url('${path}')`;
+  return ` style="--ed-image-native:url('${path}');--ed-image-phone:${small}"`;
+}
 const btn = (href, label, strong = false) => `<a class="ed-btn${strong ? ' ed-gold' : ''}" href="${esc(href)}">${label}</a>`;
 const panel = (inner, extra = '') => `<div class="ed-panel ${extra}">${inner}</div>`;
 const details = (title, text, open = false) => `<details${open ? ' open' : ''}><summary>${title}</summary><p>${text}</p></details>`;
@@ -73,8 +85,8 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   const chat = (label = t('Tanya melalui WhatsApp', 'Ask on WhatsApp')) => whatsapp
     ? btn(whatsapp, label, true) : link('hubungi-kami#saluran', t('Lihat Saluran Hubungan', 'View contact channels'), true);
   const title = editorialTitle(page, { en, slug });
-  const hero = (label = title, desc = intro[page]?.[loc], extra = '') => `<header class="ed-hero ${extra}"${art[page] ? ` style="--ed-image:url('${img(art[page])}')"` : ''}><div class="ed-hero-copy">${page === 'blog' ? `<p class="ed-kicker">${t('Jurnal Warisan Numis', 'Warisan Numis journal')}</p>` : ''}<h1>${label}</h1>${desc ? `<p>${desc}</p>` : ''}${['privasi', 'terma'].includes(page) ? `<span class="ed-draft">${t('Draf untuk semakan pemilik', 'Draft for owner review')}</span>` : ''}</div></header>`;
-  const callout = (label, text, actions, image = 'portrait') => `<section class="ed-callout ed-panel">${photo(image, 'loading="lazy"')}<div><h2>${label}</h2>${text ? `<p>${text}</p>` : ''}<div class="ed-actions">${actions}</div></div></section>`;
+  const hero = (label = title, desc = intro[page]?.[loc], extra = '') => `<header class="ed-hero ${extra}"${art[page] ? heroArt(art[page]) : ''}><div class="ed-hero-copy">${page === 'blog' ? `<p class="ed-kicker">${t('Jurnal Warisan Numis', 'Warisan Numis journal')}</p>` : ''}<h1>${label}</h1>${desc ? `<p>${desc}</p>` : ''}${['privasi', 'terma'].includes(page) ? `<span class="ed-draft">${t('Draf untuk semakan pemilik', 'Draft for owner review')}</span>` : ''}</div></header>`;
+  const callout = (label, text, actions, image = 'portrait') => `<section class="ed-callout ed-panel">${photo(image, 'loading="lazy"', editorialHalfSizes)}<div><h2>${label}</h2>${text ? `<p>${text}</p>` : ''}<div class="ed-actions">${actions}</div></div></section>`;
   const channelLinks = () => `<div class="ed-actions ed-channels" id="saluran">${channels.map(([label, href]) => btn(href, label)).join('')}</div>`;
   const categories = {
     guide: t('Panduan Koleksi', 'Collector guides'),
@@ -84,7 +96,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   const postCard = (post) => {
     const href = post.href ?? path('blog/' + post.slug);
     const label = post.title[loc];
-    return `<article class="ed-card ed-panel" data-entry data-kind="${post.kind}"><a class="ed-card-image" href="${href}" aria-label="${label}">${photo(post.art, 'loading="lazy"')}</a><div><p class="ed-kicker">${categories[post.kind] ?? t('Galeri', 'Gallery')}</p><h3><a href="${href}">${label}</a></h3><a class="ed-textlink" href="${href}">${post.href ? t('Lihat Galeri', 'View gallery') : read} <span aria-hidden="true">›</span></a></div></article>`;
+    return `<article class="ed-card ed-panel" data-entry data-kind="${post.kind}"><a class="ed-card-image" href="${href}" aria-label="${label}">${photo(post.art, 'loading="lazy"', editorialCardSizes)}</a><div><p class="ed-kicker">${categories[post.kind] ?? t('Galeri', 'Gallery')}</p><h3><a href="${href}">${label}</a></h3><a class="ed-textlink" href="${href}">${post.href ? t('Lihat Galeri', 'View gallery') : read} <span aria-hidden="true">›</span></a></div></article>`;
   };
   const filter = (placeholder, options) => `<div class="ed-filter" hidden><label class="ed-search">${icon('search')}<input type="search" data-ed-search placeholder="${placeholder}" aria-label="${placeholder}"></label><div class="ed-actions" role="group" aria-label="${t('Tapis mengikut topik', 'Filter by topic')}">${[['all', t('Semua', 'All')], ...options].map(([key, label]) => `<button type="button" class="ed-btn" data-ed-filter="${key}" aria-pressed="${key === 'all'}">${label}</button>`).join('')}</div></div>`;
   const results = () => `<p class="ed-empty" data-ed-empty role="status" hidden>${t('Tiada padanan. Cuba kata carian lain atau pilih Semua.', 'No matches. Try another search term or choose All.')}</p>`;
@@ -95,7 +107,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
     return `${hero(title, undefined, 'ed-center')}
       <div data-ed-directory>
         ${filter(t('Cari artikel atau video', 'Search articles or videos'), Object.entries(categories))}
-        <article data-entry data-kind="video" class="ed-feature ed-panel">${photo('feature')}<div><p class="ed-kicker">${t('Artikel Pilihan', 'Featured article')}</p><h2>${feature.title[loc]}</h2><p>${feature.intro[loc]}</p>${link('blog/' + feature.slug, read, true)}</div></article>
+        <article data-entry data-kind="video" class="ed-feature ed-panel">${photo('feature', '', '(max-width: 760px) 94vw, 58vw')}<div><p class="ed-kicker">${t('Artikel Pilihan', 'Featured article')}</p><h2>${feature.title[loc]}</h2><p>${feature.intro[loc]}</p>${link('blog/' + feature.slug, read, true)}</div></article>
         ${motif(t('Daripada Arkib Kami', 'From Our Archive'))}
         <div class="ed-grid ed-grid-3">${[...entries.slice(0, 5), gallery, ...entries.slice(5)].map(postCard).join('')}</div>
         ${results()}
@@ -107,7 +119,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
     if (!post) return `${hero()}${link('blog', t('Kembali ke Blog', 'Back to blog'))}`;
     const rubric = post.sections.map((row, i) => `<a href="#bahagian-${i+1}">${row[loc]} <span aria-hidden="true">›</span></a>`).join('');
     const inside = post.sections.map((row, i) => `<section id="bahagian-${i+1}"><h2>${row[loc]}</h2><p>${row[2+loc]}</p>
-      ${post.hero && i === 1 ? `<div class="ed-grid ed-grid-2 ed-examples"><figure>${photo('crease', 'loading="lazy"')}<figcaption>${t('Contoh lipatan', 'Illustration of a fold')}</figcaption></figure><figure>${photo('tear', 'loading="lazy"')}<figcaption>${t('Contoh keadaan tepi', 'Illustration of edge condition')}</figcaption></figure></div>` : ''}</section>`).join('');
+      ${post.hero && i === 1 ? `<div class="ed-grid ed-grid-2 ed-examples"><figure>${photo('crease', 'loading="lazy"', '(max-width: 760px) 46vw, 32vw')}<figcaption>${t('Contoh lipatan', 'Illustration of a fold')}</figcaption></figure><figure>${photo('tear', 'loading="lazy"', '(max-width: 760px) 46vw, 32vw')}<figcaption>${t('Contoh keadaan tepi', 'Illustration of edge condition')}</figcaption></figure></div>` : ''}</section>`).join('');
     return `<p class="ed-crumb"><a href="${path('blog')}">Blog</a> <span aria-hidden="true">‹</span> ${categories[post.kind]}</p>
       <header class="ed-hero ed-center ed-article-heading"><div class="ed-hero-copy"><p class="ed-kicker">${categories[post.kind]}</p><h1>${post.title[loc]}</h1></div></header>
       <figure class="ed-article-image">${post.kind === 'video' ? '<img src="/media/vlog2-editorial.webp" alt="">' : photo(post.hero ?? post.art)}<figcaption>${post.kind === 'video' ? 'Warisan Numis · ' : ''}${t('Ilustrasi editorial', 'Editorial illustration')}</figcaption></figure>
@@ -131,7 +143,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
         <div class="ed-actions">${btn('#ruang-pameran', t('Lihat Pameran', 'View exhibitions'), true)}${link('koleksi', t('Langkau ke Koleksi', 'Skip to the collection'))}</div></figure>
       <div id="ruang-pameran">${motif(t('Pilih Ruang Pameran', 'Choose an Exhibition Room'))}</div>
       <div class="ed-grid ed-grid-3">${rooms.map(([image, id, ms, english, info, infoEn, route]) => `
-        <article id="${id}" class="ed-card ed-room ed-panel">${photo(image, 'loading="lazy"')}<div><h3>${t(ms, english)}</h3><p>${t(info, infoEn)}</p>${link(route, t('Terokai', 'Explore'), true)}</div></article>`).join('')}</div>
+        <article id="${id}" class="ed-card ed-room ed-panel">${photo(image, 'loading="lazy"', id === 'jejak-sejarah' ? '(max-width: 450px) 94vw, (max-width: 760px) 46vw, 31vw' : editorialCardSizes)}<div><h3>${t(ms, english)}</h3><p>${t(info, infoEn)}</p>${link(route, t('Terokai', 'Explore'), true)}</div></article>`).join('')}</div>
       ${callout(t('Setiap objek menyimpan cerita.', 'Every object holds a story.'), '', link('sejarah', t('Baca Kisah', 'Read the story')) + collection())}`;
   }
 
@@ -144,15 +156,15 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
       ['current', 'Kini', 'Today', 'Bandingkan siri lama dan wang edaran melalui rujukan rasmi Bank Negara Malaysia.', 'Compare past series and circulating currency using Bank Negara Malaysia’s reference.', 'https://www.bnm.gov.my/en/our-roles/banknotes-coins']
     ];
     return `${hero(title, undefined, 'ed-center ed-history-hero')}
-      <div class="ed-history-strip">${chapters.map(([key]) => photo(key)).join('')}</div>
+      <div class="ed-history-strip">${chapters.map(([key]) => photo(key, '', '18vw')).join('')}</div>
       <nav class="ed-era-nav ed-panel" aria-label="${t('Pilih zaman', 'Choose an era')}">${chapters.map(([id, ms, english]) => `<a href="#era-${id}">${icon('note')} ${t(ms, english)}</a>`).join('')}</nav>
-      <ol class="ed-timeline">${chapters.map(([image, ms, english, info, infoEn, href]) => `<li id="era-${image}">${photo(image, 'loading="lazy"')}${panel(`<h2>${t(ms, english)}</h2><p>${t(info, infoEn)}</p><a class="ed-textlink" href="${href}">${t('Baca Kisah', 'Read the story')} <span aria-hidden="true">›</span></a>`)}</li>`).join('')}</ol>
+      <ol class="ed-timeline">${chapters.map(([image, ms, english, info, infoEn, href]) => `<li id="era-${image}">${photo(image, 'loading="lazy"', editorialTimelineSizes)}${panel(`<h2>${t(ms, english)}</h2><p>${t(info, infoEn)}</p><a class="ed-textlink" href="${href}">${t('Baca Kisah', 'Read the story')} <span aria-hidden="true">›</span></a>`)}</li>`).join('')}</ol>
       <div class="ed-actions ed-justify-center">${link('blog', t('Baca Blog', 'Read the blog'), true)} ${collection()}</div>`;
   }
 
   function about() {
     return `${hero()}
-      <section class="ed-feature ed-panel">${photo('exhibition')}<div><h2>${t('Daripada minat, menjadi warisan.', 'From a passion to a legacy.')}</h2>
+      <section class="ed-feature ed-panel">${photo('exhibition', '', '(max-width: 760px) 94vw, 47vw')}<div><h2>${t('Daripada minat, menjadi warisan.', 'From a passion to a legacy.')}</h2>
       <p>${t('Warisan Numis menghimpunkan cerita dan koleksi wang lama daripada Warisan Numismatic House.', 'Warisan Numis brings together stories and currency collections from Warisan Numismatic House.')}</p>
       <p>${t('Terokai wang kertas, syiling dan catatan numismatik dalam blog serta galeri kami.', 'Discover banknotes, coins and numismatic articles in our blog and gallery.')}</p></div></section>
       <div class="ed-grid ed-grid-3 ed-values">
@@ -189,7 +201,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
       ['buydetails', 'Sahkan butiran', 'Confirm the details', 'Sahkan harga, keadaan, ketersediaan, caj penghantaran dan cara pembayaran dengan penjual.', 'Confirm the price, condition, availability, delivery charges and payment instructions with the seller.'],
       ['buyparcel', 'Lengkapkan urusan', 'Complete the purchase', 'Simpan butiran persetujuan dan semak maklumat penghantaran.', 'Keep a record of the agreement and check the delivery details.']
     ];
-    return `${hero()}<ol class="ed-timeline ed-timeline-numbered">${steps.map(([image, ms, english, info, infoEn], i) => `<li>${photo(image, 'loading="lazy"')}<span aria-hidden="true" class="ed-step-number">${String(i+1).padStart(2,'0')}</span>${panel(`<h2>${t(ms, english)}</h2><p>${t(info, infoEn)}</p>${i === 1 ? chat(t('Buka WhatsApp', 'Open WhatsApp')) : ''}`)}</li>`).join('')}</ol>
+    return `${hero()}<ol class="ed-timeline ed-timeline-numbered">${steps.map(([image, ms, english, info, infoEn], i) => `<li>${photo(image, 'loading="lazy"', editorialTimelineSizes)}<span aria-hidden="true" class="ed-step-number">${String(i+1).padStart(2,'0')}</span>${panel(`<h2>${t(ms, english)}</h2><p>${t(info, infoEn)}</p>${i === 1 ? chat(t('Buka WhatsApp', 'Open WhatsApp')) : ''}`)}</li>`).join('')}</ol>
       <p class="ed-notice">${icon('chat')} ${t('Pertanyaan WhatsApp tidak menempah item atau melengkapkan pembelian.', 'A WhatsApp enquiry does not reserve an item or complete a purchase.')}</p>
       ${faqHeading()}<div class="ed-details">${[faqItems[1], faqItems[4], faqItems[5]].map((item, i) => faq(item, i === 2)).join('')}</div>
       <div class="ed-actions ed-justify-center">${collection()} ${chat()}</div>`;
@@ -233,7 +245,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
 
   function contactPage() {
     return `${hero(title, t('Hubungi Warisan Numis', 'Contact Warisan Numis'), 'ed-center ed-short')}
-      <div class="ed-contact-layout">${photo('contact')}<div class="ed-contact-panels">
+      <div class="ed-contact-layout">${photo('contact', '', editorialHalfSizes)}<div class="ed-contact-panels">
       ${panel(`${icon('chat')}<h2>${whatsapp ? t('Hubungi melalui WhatsApp', 'Contact us on WhatsApp') : t('Hubungi Warisan Numis', 'Contact Warisan Numis')}</h2><p>${t('Tanya tentang item, keadaan dan penghantaran.', 'Ask about items, condition and delivery.')}</p>${chat(t('Buka WhatsApp', 'Open WhatsApp'))}`,'ed-contact-main')}
       ${panel(`<h3>${t('Contoh pertanyaan', 'Example enquiry')}</h3><blockquote>${t('Salam. Saya ingin menyemak ketersediaan dan keadaan item ini. SKU: [SKU item]. Poskod: [poskod anda].', 'Hello. I would like to check the availability and condition of this item. SKU: [item SKU]. Postcode: [your postcode].')}</blockquote>`)}</div></div>
       <div class="ed-grid ed-grid-3 ed-contact-topics">
