@@ -7,3 +7,16 @@
 
 .menu-brand img{width:2.8rem;height:auto}.menu-brand strong{display:block;text-transform:uppercase}#site-menu .menu-brand{text-align:center}.menu-scene{width:100%;height:clamp(55px,11vh,110px);object-fit:cover}.menu-foot{display:flex;align-items:center;justify-content:space-around;gap:1rem}.menu-foot a:last-child{background:#e9c272;color:#05271c;border-radius:.4rem}.menu-foot img{vertical-align:middle}
 @media(max-width:870px){#site-menu{position:absolute;max-height:calc(100dvh - 65px);background:#002019;padding:.45rem 5vw .75rem}#site-menu>a{padding:.42rem 0;min-height:44px}#site-menu>a:nth-child(n+2):nth-child(-n+6){font-size:1.32rem}#site-menu .menu-brand{padding:.25rem}.menu-brand strong{font-size:.85rem}.menu-foot a{padding:.5rem .85rem!important}.menu-toggle[aria-expanded=true] i:first-child{transform:translateY(8px) rotate(45deg)}.menu-toggle[aria-expanded=true] i:nth-child(2){visibility:hidden}.menu-toggle[aria-expanded=true] i:last-child{transform:translateY(-8px) rotate(-45deg)}}
+
+.brand {display:grid;place-items:center;align-content:center;background:#f4e7cc;border-radius:0 0 .45rem .45rem;align-self:start;margin-bottom:-2vw;aspect-ratio:129/79;z-index:3;gap:.06rem;padding:.12rem .3rem;text-decoration:none}
+.brand img {position:static;width:54%;height:auto;max-height:none;border-radius:0;object-fit:contain}
+.brand span {color:#0d261e;font-weight:700;font-size:clamp(10px,1.12vw,24px);line-height:1;white-space:nowrap}
+.brand img {width:44%}
+.foot-brand img,.menu-brand img {padding:.15rem;background:#f4e7cc;border-radius:.3rem;object-fit:contain}
+.lang {white-space:nowrap}
+@media(min-width:871px){[data-page="home"] .global-foot {flex-wrap:nowrap;padding:.55rem 3vw;gap:.8rem}
+[data-page="home"] .foot-brand {white-space:nowrap;font-size:.78rem}
+[data-page="home"] .global-foot em {font-size:.78rem;max-width:14em}
+[data-page="home"] .global-foot nav {columns:3;column-gap:1rem}
+[data-page="home"] .global-foot nav a {font-size:.76rem;line-height:1.15}}
+@media(max-width:870px){.brand{height:64px;aspect-ratio:auto;margin-bottom:0}.brand img{width:48px}.brand span{font-size:10px}}

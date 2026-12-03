@@ -23,7 +23,7 @@
 .ed-page figure, .ed-page blockquote, .ed-page ol { margin: 0; }
 .ed-page img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ed-page figcaption { color: var(--ed-muted); font-size: .85rem; line-height: 1.4; padding: .4rem .6rem; }
-.ed-shell { width: min(100% - 3rem, 1220px); margin-inline: auto; padding: 0 0 2rem; }
+.ed-shell { width: calc(100% - clamp(32px, 6.2vw, 128px)); margin-inline: auto; padding: 0 0 2rem; }
 .ed-hero { --ed-hero-height: 265px; min-height: var(--ed-hero-height); margin: 0 0 1.15rem; padding: clamp(1.5rem,5vw,4rem) clamp(1rem,3vw,3rem); display: grid; align-items: center; position: relative; isolation: isolate; background: linear-gradient(90deg,#0c1b15 18%,#0c1b15 40%,transparent 72%), var(--ed-image,none) right center/65% 100% no-repeat; border-bottom: 1px solid var(--ed-line); }
 .ed-hero-copy { position: relative; max-width: 55%; }
 .ed-hero-copy > p:not(.ed-kicker) { max-width: 41ch; font-size: clamp(1rem,1.55vw,1.22rem); }
