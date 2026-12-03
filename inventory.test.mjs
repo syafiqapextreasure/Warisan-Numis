@@ -78,3 +78,17 @@ test('museum placements and popups use the same SKU when denominations repeat',a
  assert.equal((await api('&sku=HIDDEN')).status,404);
  assert(reads.slice(1).every(path=>path.endsWith('/refresh')));
 });
+
+test('museum coins use millimetres and measured sizes override denomination defaults',async()=>{
+ const {specimenType}=await import('./museum/catalogue.mjs');
+ const {validated}=await import('./catalog-fields.mjs');
+ const coin={category:'Syiling',denomination:'50 sen',year:'1999'};
+ assert.equal(specimenType(coin).diameterMm,27.76);
+ assert.equal(specimenType({...coin,year:'2018'}).diameterMm,22.65);
+ assert.equal(specimenType({...coin,diameter_mm:'24.1'}).diameterMm,24.1);
+ assert.equal(specimenType({category:'Syiling',title:'10 Sen Malaysia'}).diameterMm,19.40);
+ assert.equal(specimenType({category:'Buku & Aksesori',title:'Buku Numismatik'}).kind,'book');
+ assert.equal(specimenType({title:'Album Wang'}).kind,'album');
+ assert.equal(validated({...row,diameter_mm:'19.4'}).diameter_mm,'19.4');
+ assert.throws(()=>validated({...row,diameter_mm:'-10'}));
+});

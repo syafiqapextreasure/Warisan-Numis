@@ -4,7 +4,7 @@ function mac_(s) {
   return Utilities.computeHmacSha256Signature(s, properties_().getProperty('SHEET_SECRET')).map(function(b){return ('0'+((b+256)%256).toString(16)).slice(-2)}).join('');
 }
 function respond_(body){return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON)}
-var inventoryFields_='sku title_ms title_en price_myr status qty publication image back category grade description description_en country year denomination variant grade_basis certification condition catalogue_ref'.split(' ');
+var inventoryFields_='sku title_ms title_en price_myr status qty publication image back category grade description description_en country year denomination variant grade_basis certification condition catalogue_ref diameter_mm'.split(' ');
 function doPost(e) {
   var input=JSON.parse(e.postData.contents),ts=String(input.ts),action=input.action||'read';
   if(['read','admin-list','admin-save'].indexOf(action)<0)return respond_({error:'Unknown action'});
@@ -15,7 +15,7 @@ function doPost(e) {
   try {
     var sheet=SpreadsheetApp.openById(properties_().getProperty('SHEET_ID')).getSheetByName('Products');
     var data=sheet.getDataRange().getValues(),headers=data.shift().map(String);
-    var needed=action==='read'?['sku','title_ms','price_myr','status','qty','publication','image']:inventoryFields_;
+    var needed=action==='read'?['sku','title_ms','price_myr','status','qty','publication','image']:inventoryFields_.filter(function(k){return k!=='diameter_mm'});
     if(!needed.every(function(k){return headers.indexOf(k)>=0}))return respond_({adminVersion:1,error:'The Products tab is missing required column headers.'});
     var rows=data.map(function(values){
       var row={};inventoryFields_.forEach(function(k){var ix=headers.indexOf(k);if(ix>=0)row[k]=String(values[ix]).trim()});return row;
@@ -27,13 +27,14 @@ function doPost(e) {
       var matches=rows.reduce(function(arr,r,ix){if(r.sku===edit.originalSku)arr.push(ix);return arr},[]);
       if(matches.length!==1)return respond_({adminVersion:1,conflict:true});
       prior=matches[0];
-      if(!edit.expected||!inventoryFields_.every(function(k){return rows[prior][k]===edit.expected[k]}))return respond_({adminVersion:1,conflict:true});
+      if(!edit.expected||!inventoryFields_.every(function(k){return (rows[prior][k]||'')===(edit.expected[k]||'')}))return respond_({adminVersion:1,conflict:true});
     }
     if(rows.some(function(r,i){return i!==prior&&r.sku===edit.row.sku}))return respond_({adminVersion:1,conflict:true});
+    if(edit.row.diameter_mm && headers.indexOf('diameter_mm')<0){sheet.getRange(1,headers.length+1).setValue('diameter_mm');headers.push('diameter_mm')}
     var range=sheet.getRange(prior<0?sheet.getLastRow()+1:prior+2,1,1,headers.length);
     var formulas=range.getFormulas()[0];
     var values=headers.map(function(k,i){
-      if(inventoryFields_.indexOf(k)<0 || (prior>=0&&rows[prior][k]===edit.row[k]))return formulas[i]||(prior>=0?data[prior][i]:'');
+      if(inventoryFields_.indexOf(k)<0 || (prior>=0&&rows[prior][k]===edit.row[k]))return formulas[i]||(prior>=0&&data[prior][i]!=null?data[prior][i]:'');
       var v=String(edit.row[k]||'');
       if(v!==''&&(k==='price_myr'||k==='qty'))return Number(v);
       return v.charAt(0)==='='?"'"+v:v;

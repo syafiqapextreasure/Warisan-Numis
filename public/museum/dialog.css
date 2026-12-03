@@ -1,0 +1,47 @@
+@import url("/museum/loupe.css");
+
+html:has(.museum-dialog[open]) { overflow: hidden; }
+.museum-dialog {
+  --line: #be98636e;
+  color: #fff3d9;
+  color-scheme: dark;
+  width: min(600px,calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  overscroll-behavior: contain;
+  overflow: auto;
+  padding: clamp(1rem,3vw,1.85rem);
+  border: 1px solid #af8a4d;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 60% 0,#1c382b,#13251f 76%);
+  box-shadow: 0 20px 90px #000a, inset 0 0 0 3px #0b2019;
+}
+.museum-dialog::backdrop { background: #060d09b8; }
+.museum-dialog .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.museum-dialog #panel-title { color: inherit; font: 600 clamp(1.4rem,3.8vw,2.1rem)/1.15 Georgia,serif; margin: .23rem 0 0; overflow-wrap: anywhere; }
+.museum-dialog-close {
+  flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center;
+  color: #f5d796; border: 1px solid #9a8051; border-radius: 5px; background: #102820; padding: 0; cursor: pointer;
+}
+.museum-dialog-close svg { width: 22px; height: 22px; }
+.museum-dialog :is(button,a):focus-visible { outline: 2px solid #ffd682; outline-offset: 3px; }
+.museum-dialog p,.museum-dialog li { font: 400 1rem/1.55 system-ui,sans-serif; }
+.museum-dialog p { margin: .65rem 0; }
+.museum-dialog ul { padding-left: 1.25em; }
+.museum-dialog .exhibit {
+  width: 100%; max-height: min(34dvh,260px); display: block; object-fit: contain;
+  background: #09140f; border: 1px solid #9a80515c; border-radius: 6px;
+}
+.museum-dialog a { color: #f2cf91; text-underline-offset: .22em; }
+.museum-dialog .caption { font-size: .84rem; color: #dfc998; }
+.museum-dialog .exhibit-facts,.museum-dialog .exhibit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: .75rem 0; }
+.museum-dialog .exhibit-facts { justify-content: space-between; }
+.museum-dialog .exhibit-facts small,.museum-dialog .exhibit-id { font: 500 .86rem/1.4 system-ui,sans-serif; color: #e6d2ad; }
+.museum-dialog .exhibit-id { overflow-wrap: anywhere; }
+.museum-dialog .exhibit-facts strong { display: block; color: #f4d58b; font: 600 1.8rem/1.15 Georgia,serif; }
+.museum-dialog .exhibit-state { border: 1px solid #a9936b; border-radius: 2em; padding: .35em .75em; font: 600 .9rem/1.4 system-ui,sans-serif; }
+.museum-dialog .exhibit-state[data-available="true"] { background: #254734; color: #e0f2dc; border-color: #7ba179; }
+.museum-dialog .exhibit-actions a { display: inline-flex; min-height: 44px; align-items: center; padding: .45rem .8rem; border: 1px solid #9a8051; border-radius: 5px; }
+.museum-dialog .exhibit-actions .exhibit-buy { background: #ecc879; color: #1e281c; border-color: #eac775; text-decoration: none; font-weight: 700; }
+.museum-dialog .exhibit-list { display: grid; gap: .5rem; }
+.museum-dialog .exhibit-list button { display: flex; align-items: center; gap: .8rem; text-align: left; padding: .5rem; color: inherit; background: #1c3428; border: 1px solid var(--line); border-radius: 5px; font: inherit; cursor: pointer; }
+.museum-dialog .exhibit-list img { width: 4rem; height: 2.7rem; object-fit: contain; }

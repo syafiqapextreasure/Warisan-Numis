@@ -1,4 +1,4 @@
-export const fields = 'sku title_ms title_en price_myr status qty publication image back category grade description description_en country year denomination variant grade_basis certification condition catalogue_ref'.split(' ');
+export const fields = 'sku title_ms title_en price_myr status qty publication image back category grade description description_en country year denomination variant grade_basis certification condition catalogue_ref diameter_mm'.split(' ');
 export const uploadPath = /^\/product-media\/[a-f0-9-]{36}\.(?:jpg|png|webp)$/;
 export function validImage(value) {
   if (/^\/media\/[\w.-]+$/.test(value) || uploadPath.test(value)) return true;
@@ -17,6 +17,7 @@ export function validated(input) {
   if (row.image && !validImage(row.image) || row.back && !validImage(row.back)) throw Error('Use an uploaded image, a site media path, or an HTTPS image URL.');
   if (row.price_myr && !/^\d{1,9}(?:\.\d{1,2})?$/.test(row.price_myr) || row.qty && !/^\d{1,8}$/.test(row.qty)) throw Error('Check price and quantity.');
   if (row.publication==='PUBLISHED' && (!row.title_ms || !row.image || Number(row.price_myr)<=0 || (row.status==='AVAILABLE' && Number(row.qty)<1))) throw Error('A visible item needs a Malay title, front photo and price. Available items need a positive quantity.');
+  if(row.diameter_mm && (!/^\d{1,3}(?:\.\d{1,3})?$/.test(row.diameter_mm)||Number(row.diameter_mm)<=0))throw Error('Enter a positive coin diameter in millimetres.');
   return row;
 }
 export async function digest(value) {

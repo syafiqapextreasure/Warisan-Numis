@@ -1,10 +1,11 @@
+import {createSpecimen} from './specimens.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export const exhibits = [
   {id:'notes',name:['Wang Kertas Malaysia','Malaysian Banknotes'],x:0,z:1.1,view:[0,3.9]},
-  {id:'coins',name:['Syiling Malaysia','Malaysian Coins'],x:-3.25,z:-4,view:[-3.25,-1.7]},
+  {id:'coins',name:['Syiling Malaysia','Malaysian Coins'],x:-3.25,z:-4,view:[-3.25,-2.94]},
   {id:'world',name:['Koleksi Dunia & Aksesori','World Money & Accessories'],x:3.25,z:-4,view:[3.25,-1.7]},
   {id:'archive',name:['Arkib Terjual','Sold Archive'],x:-6.10,z:-.85,view:[-4.2,-.5]},
   {id:'history',name:['Sejarah Wang','Money Through Time'],x:6.10,z:-.85,view:[4.2,-.5]}
@@ -40,7 +41,7 @@ export async function buildHall(scene, renderer, compact, rooms) {
   ].map(([asset,ms,english,era])=>({title:en?english:ms,image:'/museum/'+asset+'.webp',era}));
   const contents={...rooms,history};
   const pictures=new Map();
-  await Promise.all([...new Set(Object.values(contents).flat().map(item=>item.texture||item.image))].map(async url=>{
+  await Promise.all([...new Set(Object.values(contents).flat().flatMap(item=>[item.texture||item.image,item.back].filter(Boolean)))].map(async url=>{
     try { pictures.set(url,standard({map:await load(url),roughness:.8})); }
     catch { /* A remote photo can be valid in HTML but unavailable as a WebGL texture. Use its title on the stand. */ }
   }));
@@ -165,6 +166,28 @@ export async function buildHall(scene, renderer, compact, rooms) {
   add(ring,polished,0,3.45,-10.41,1.65,1.65,1.65);
   box(stone,0,.14,-10.6,7.5,.28,.98);box(stone,0,.066,-9.98,7.9,.13,.40);
   block(0,-10.65,8.05,1.7);
+  // Sample only the four inner corners of the photographed carving. World-space
+  // rails supply the border, so the old camera perspective is not baked in twice.
+  const inset=new T.PlaneGeometry(1,1,6,6);
+  const uv=inset.attributes.uv;
+  for(let i=0;i<uv.count;i++){
+    const u=uv.getX(i),v=uv.getY(i);
+    const px=21+238*u;
+    const py=(1-v)*(316-12*u)+v*(24-12*u);
+    uv.setXY(i,px/284,1-py/326);
+  }
+  function carvedPanel(x,y,z,size,angle,parent){
+    const face=new T.Matrix4().makeRotationY(angle).setPosition(x,y,z);
+    if(parent)face.premultiply(parent);
+    add(inset,carved,0,0,0,size,size,1,0,0,0,face);
+    const rail=size*.043,lip=size*.009;
+    for(const sign of [-1,1]){
+      box(trim,sign*(size+rail)/2,0,0,rail,size+rail*2,rail*.65,0,0,0,face);
+      box(trim,0,sign*(size+rail)/2,0,size,rail,rail*.65,0,0,0,face);
+      box(brass,sign*size/2,0,lip,lip,size,lip,0,0,0,face);
+      box(brass,0,sign*size/2,lip,size,lip,lip,0,0,0,face);
+    }
+  }
   // The two entrance leaves have raised mouldings, inset carved wood, and solid brass pulls.
   for(const side of [-1,1]){
     const x=side*2.18,z=7.58,m=local(x,z,side*.44),w=1.02,h=3.7;
@@ -172,11 +195,7 @@ export async function buildHall(scene, renderer, compact, rooms) {
     for(const face of [-1,1]){
       const front=face*.108;
       for(const y of [1.47,2.87]){
-        plane(carved,0,y,front,.82,1.02,0,face===1?0:Math.PI,0,m);
-        for(const a of [-1,1]){
-          box(trim,a*.435,y,front,.043,1.14,.05,0,0,0,m);
-          box(trim,0,y+a*.55,front,.90,.045,.05,0,0,0,m);
-        }
+        carvedPanel(0,y,front,.82,face===1?0:Math.PI,m);
       }
       if(face===1){
         add(new T.SphereGeometry(.045,14,10),brass,-side*.32,1.91,front+.032,1,1,1,0,0,0,m);
@@ -185,18 +204,62 @@ export async function buildHall(scene, renderer, compact, rooms) {
     }
     block(x,z,1.13,.67);
     box(timber,side*5.1,2.11,7.58,4.7,4.22,.23);
-    plane(carved,side*3.6,2.0,7.72,1.2,2.4);
+    carvedPanel(side*3.6,2.0,7.72,1.2,0);
     box(trim,side*2.76,2.2,7.6,.30,4.38,.40);
     block(side*5.16,7.6,4.9,.38);
   }
   box(timber,0,4.23,7.58,5.65,.38,.44);
   plane(strip,0,4.22,7.815,5.48,.20);
-  for(const x of [-4.75,4.75])plane(carved,x,2.25,11.12,2.6,2.55,0,Math.PI);
-  plane(carved,0,2.55,11.10,2.4,3.1,0,Math.PI);
+  for(const x of [-4.75,4.75])carvedPanel(x,2.25,11.12,2.5,Math.PI);
+  carvedPanel(0,2.55,11.10,2.4,Math.PI);
 
   const targets=[];
   const pickMaterial=new T.MeshBasicMaterial();
+  const modelsBySku=new Map(),labels=new Map();
+  function mountSolid(item,x,y,z,pitch,m,station){
+    if(!modelsBySku.has(item.sku)){
+      const image=pictures.get(item.texture||item.image)?.map.image;
+      const back=pictures.get(item.back)?.map.image;
+      modelsBySku.set(item.sku,createSpecimen(item,image,back));
+    }
+    const original=modelsBySku.get(item.sku), placed=original.clone(true);
+    const coin=item.kind==='coin',cy=y-.036*Math.sin(pitch),cz=z+.036*Math.cos(pitch);
+    const radius=coin?item.diameterMm/2000:.112;
+    placed.position.set(x,cy,cz);
+    placed.rotation.set(pitch,coin?.09:-.12,0,'YXZ');placed.updateMatrix();placed.applyMatrix4(m);
+    scene.add(placed);placed.updateMatrixWorld();
+    placed.traverse(mesh=>{if(mesh.isMesh){mesh.userData={item,station};targets.push(mesh)}});
+    const shelfY=Math.max(.944,cy-radius*Math.cos(pitch)-.016);
+    const shelfW=coin?.207:item.kind==='album'?.345:.211;
+    const shelfDepth=coin?.142:.182;
+    // Small easels sit on velvet-topped oak risers; the larger brass label is
+    // selectable separately from the correctly scaled specimen.
+    const shelfCenter=cz+.009,base=coin&&station==='coins'?1.068:.932,thick=.009;
+    if(shelfY>1.65){
+      box(ebony,x,shelfY-.022,shelfCenter-.10,shelfW,.037,.34,0,0,0,m);
+    }else{
+      const height=shelfY-base;
+      box(ebony,x,base+height/2,shelfCenter,shelfW,height,shelfDepth,0,0,0,m);
+      box(trim,x,base+.004,shelfCenter,shelfW+.004,.008,shelfDepth+.004,0,0,0,m);
+    }
+    box(felt,x,shelfY+thick/2,shelfCenter,shelfW,thick,shelfDepth,0,0,0,m);
+    const stemHeight=Math.max(.008,cy-shelfY);
+    box(brass,x,shelfY+stemHeight/2,cz-.008,coin?.0025:.009,stemHeight,.003,0,0,0,m);
+    if(coin)for(const sign of [-1,1]){
+      const stemX=x+sign*radius*.48;
+      box(polished,stemX,cy-radius*.82,cz+.001,.0013,.0045,.003,0,0,sign*.25,m);
+    }
+    const labelY=shelfY-.014,labelZ=shelfCenter+shelfDepth/2+.014,labelW=Math.min(.196,shelfW);
+    if(!labels.has(item.sku))labels.set(item.sku,plaque(item.title));
+    const labelHeight=.032;
+    box(trim,x,labelY,labelZ,labelW+.005,labelHeight+.004,.002,-.36,0,0,m);
+    plane(labels.get(item.sku),x,labelY+.001,labelZ+.002,labelW,labelHeight,-.36,0,0,m);
+    const hit=new T.Mesh(planeShape,pickMaterial);
+    hit.position.set(x,labelY+.001,labelZ+.003);hit.rotation.x=-.36;hit.scale.set(labelW,labelHeight+.004,1);
+    hit.updateMatrix();hit.matrixWorld.multiplyMatrices(m,hit.matrix);hit.userData={item,station};targets.push(hit);
+  }
   function mount(item,x,y,z,maxWidth,maxHeight,pitch,m,station){
+    if(['coin','book','album'].includes(item.kind)){mountSolid(item,x,y,z,pitch,m,station);return}
     let mat=pictures.get(item.texture||item.image);
     if(!mat)mat=plaque(item.title);
     const image=mat.map.image, aspect=image.width/image.height;
@@ -245,14 +308,20 @@ export async function buildHall(scene, renderer, compact, rooms) {
     b(glaze,0,(base+high)/2,0,width,high-base,depth);
     const items=contents[entry.id]||[];
     const columns=wall?Math.min(4,items.length):items.length;
+    if(entry.id==='coins'&&columns){
+      const padWidth=.30*columns+.05;
+      b(ebony,0,.995,-.008,padWidth,.123,.286);
+      b(brass,0,1.051,-.008,padWidth+.002,.003,.288);
+      b(felt,0,1.062,-.008,padWidth,.013,.286);
+    }
     for(let i=0;i<columns;i++){
-      const x=(i-(columns-1)/2)*width/(columns+.26),w=width/(columns+.7)*.91;
+      const x=(i-(columns-1)/2)*(entry.id==='coins'?.30:width/(columns+.26)),w=width/(columns+.7)*.91;
       if(wall){
         b(ebony,x,high-.09,.19,.12,.12,.13);
         b(shade,x,high-.157,.19,.08,.015,.09);
         const at=v(x,high-.17,.19).applyMatrix4(m);glow(at.x,at.y,at.z,.43);
       }
-      mount(items[i],x,wall?1.92:1.25+(i%2)*.085,-.05,w,wall?.65:.49,-.24,m,entry.id);
+      mount(items[i],x,wall?1.92:entry.id==='coins'?1.133:1.25+(i%2)*.085,-.05,w,wall?.65:.49,-.24,m,entry.id);
       const lower=wall?(items[columns+i]||(entry.id==='history'?items[(i+1)%columns]:null)):null;
       if(lower)mount(lower,x,1.10,.16,w*.77,.39,-.76,m,entry.id);
       else if(index===0&&i!==1)mount(items[i],x,.986,.29,w*.68,.27,-1.14,m,entry.id);
@@ -309,7 +378,7 @@ export async function buildHall(scene, renderer, compact, rooms) {
   renderer.shadowMap.needsUpdate=true;
   const floor=reflectiveOak(oak,compact,obstacles);
   scene.add(floor);
-  return {obstacles,stations,floor,targets};
+  return {obstacles,stations,floor,targets,modelsBySku};
 }
 
 function reflectiveOak(oak,compact,obstacles){

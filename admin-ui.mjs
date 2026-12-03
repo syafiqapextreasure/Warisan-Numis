@@ -55,7 +55,7 @@ function inventoryEditor() {
           </div></fieldset>
           <fieldset><legend>Catalogue and condition</legend><div class="field-grid">
             ${field('country','Country')}${field('year','Year or period')}
-            ${field('denomination','Denomination')}${field('variant','Variant')}
+            ${field('denomination','Denomination')}${field('diameter_mm','Coin diameter (mm)','type="number" min="0.001" max="999.999" step="0.001"')}${field('variant','Variant')}
             ${field('grade','Grade')}${field('grade_basis','Grading basis','list="grade-basis-values"')}
             ${field('certification','Certification')}${field('catalogue_ref','Catalogue reference')}
           </div>

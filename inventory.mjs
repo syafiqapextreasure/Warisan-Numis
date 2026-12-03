@@ -21,7 +21,7 @@ export function cleanRows(rows) {
     const valid = ['AVAILABLE','RESERVED','SOLD'].includes(row.status);
     const status = valid && (row.status !== 'AVAILABLE' || (qty > 0 && Number.isInteger(qty))) ? row.status : 'UNKNOWN';
     const item = {sku, title:String(row.title_ms), title_en:String(row.title_en || row.title_ms), price: Math.round(price*100)/100, qty, status, image:String(row.image)};
-    for (const field of ['category','grade','description','description_en','country','year','denomination','variant','grade_basis','certification','condition','catalogue_ref']) item[field] = String(row[field] ?? '');
+    for (const field of ['category','grade','description','description_en','country','year','denomination','variant','grade_basis','certification','condition','catalogue_ref','diameter_mm']) item[field] = String(row[field] ?? '');
     if (validImage(String(row.back || ''))) item.back = String(row.back);
     items.push(item);
   }

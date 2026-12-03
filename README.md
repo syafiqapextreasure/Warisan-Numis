@@ -15,6 +15,8 @@ Open http://127.0.0.1:8788/ms. This Node preview uses labelled sample inventory.
 
 The homepage and main navigation link directly to the walkable Three.js hall at `/ms/galeri/3d` and `/en/galeri/3d`. The preview serves its textures and JavaScript locally. After editing the scene or controls in `museum/`, run `npm run build:museum` and refresh the browser. Set `PORT` to choose a different loopback port.
 
+The hall uses metres. The optional **Coin diameter (mm)** product field sets the diameter of the in-case mesh. If measurements are missing, the museum uses a nominal denomination size for Malaysian sen or a 24 mm estimate for unidentified coins. The seeded display sizes use the [BNM coin specifications](https://www.bnm.gov.my/web/bnm-coins/frequently-asked-questions-faqs-). The popup's 3D viewer magnifies the specimen independently of the case. An original reverse photograph supplies the reverse face when available.
+
 ## Install on Cloudflare
 
 In Workers & Pages choose **Import a repository** and select this repository. Use the repository root, the default npm dependency install, no build command and deploy command **npx wrangler deploy**. The checked-in Wrangler configuration binds static assets and creates one SQLite-backed Durable Object. Alternatively run `npx wrangler login` followed by `npm run deploy`. Configure a custom domain in Worker settings when ready. The site opens in Malay at /ms and switches to the equivalent English page at /en. All public page URLs are extensionless.
