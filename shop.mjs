@@ -123,89 +123,9 @@ function listing(page, ctx) {
         : sold ? `<a class="shop-blog-banner" href="/${base}/koleksi"><img src="/media/category-banner.webp"${responsiveImageAttributes('/media/category-banner.webp', '(max-width: 600px) 38vw, 52vw')} alt=""><span><strong>${t('Masih mencari koleksi pilihan?', 'Still looking for a collection?')}</strong><b>${t('LIHAT KOLEKSI TERSEDIA','VIEW AVAILABLE COLLECTION')} →</b></span></a>${heading(t('Pilihan Lain Yang Masih Tersedia','Other available collections'))}<div class="shop-grid featured">${items.filter((item) => item.status === 'AVAILABLE').slice(0,2).map((item) => card(item,en,demo,false,shopFeaturedSizes)).join('')}</div>` : ''}
       <p class="shop-note">${t('Stok dan penghantaran disahkan melalui WhatsApp.', 'Stock and delivery are confirmed through WhatsApp.')}</p>
     </div>
-    <script>${activateCollectionFilters.toString()};activateCollectionFilters();</script>`;
+    <script defer src="/collection-filters.js"></script>`;
 }
 
-function activateCollectionFilters() {
-  const collection = document.querySelector('.shop-collection');
-  const searchbar = collection.querySelector('.shop-searchbar');
-  const refinements = collection.querySelector('.shop-filters');
-  const query = collection.querySelector('#shop-search');
-  const category = collection.querySelector('#shop-category');
-  const grade = collection.querySelector('#shop-grade');
-  const maxPrice = collection.querySelector('#shop-max');
-  const sort = collection.querySelector('#shop-sort');
-  const grid = collection.querySelector('#shop-results');
-  const count = collection.querySelector('#shop-count');
-  const empty = collection.querySelector('#shop-empty');
-  const chips = [...collection.querySelectorAll('[data-filter]')];
-  const cards = [...grid.children];
-  query.value = new URL(location.href).searchParams.get('q') || '';
-  refinements.open = !matchMedia('(max-width: 760px)').matches;
-
-  function update() {
-    const term = query.value.toLowerCase().trim();
-    const price = maxPrice.validity.valid ? maxPrice.valueAsNumber : NaN;
-    let matches = 0;
-    for (const card of cards) {
-      const show = card.dataset.search.includes(term)
-        && (!category.value || card.dataset.category === category.value)
-        && (!grade.value || card.dataset.grade === grade.value)
-        && (Number.isNaN(price) || Number(card.dataset.price) <= price);
-      card.hidden = !show;
-      matches += Number(show);
-    }
-    const message = matches === 1 ? collection.dataset.countOne : collection.dataset.countLabel.replace('{n}', matches);
-    if (count.textContent !== message) count.textContent = message;
-    empty.hidden = matches > 0;
-    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === category.value));
-  }
-
-  function setOrder() {
-    const ordered = [...cards];
-    if (sort.value !== 'default') {
-      const direction = sort.value === 'low' ? 1 : -1;
-      ordered.sort((a, b) => (Number(a.dataset.price) - Number(b.dataset.price)) * direction);
-    }
-    grid.append(...ordered);
-  }
-
-  function syncSearchUrl() {
-    const url = new URL(location.href);
-    if (query.value.trim()) url.searchParams.set('q', query.value);
-    else url.searchParams.delete('q');
-    history.replaceState(null, '', url);
-  }
-
-  query.addEventListener('input', () => {
-    syncSearchUrl();
-    update();
-  });
-  category.addEventListener('change', update);
-  grade.addEventListener('change', update);
-  maxPrice.addEventListener('input', update);
-  sort.addEventListener('change', setOrder);
-  for (const chip of chips) {
-    chip.addEventListener('click', () => {
-      category.value = chip.dataset.filter;
-      update();
-    });
-  }
-  collection.querySelector('#shop-reset').addEventListener('click', () => {
-    query.value = '';
-    category.value = collection.dataset.initialCategory;
-    grade.value = '';
-    maxPrice.value = '';
-    sort.value = 'default';
-    syncSearchUrl();
-    setOrder();
-    update();
-  });
-  update();
-  searchbar.hidden = false;
-  refinements.hidden = false;
-  sort.closest('label').hidden = false;
-}
 function product(ctx){let {en,item:i,items=[],demo}=ctx,l=labels(en),base=en?'en':'ms';if(!i)return `<div class="shop-wrap"><h1>${en?'Item not found':'Item tidak ditemui'}</h1><a href="/${base}/koleksi">${l.collection} →</a></div>`;let status=(i.status||'').toUpperCase();return `<section class="shop-product-hero"><h2>${en?'Collection details':'Butiran Koleksi'}</h2><p>${en?'OLD MONEY, OUR SHARED HISTORY':'DUIT LAMA, SEJARAH WARISAN KITA'}</p></section><div class="shop-wrap"><p class="shop-breadcrumb"><a href="/${base}">${en?'Home':'Utama'}</a> / <a href="/${base}/koleksi">${en?'Collection':'Koleksi'}</a> / ${esc(i.title)}</p><div class="shop-product"><div><div class="shop-main-image"><img id="shop-product-image" src="${esc(i.image||'/media/note5.webp')}"${demo ? responsiveImageAttributes(i.image, shopProductSizes) : ''} alt="${esc(i.title)}">${demo?`<em>${sampleCaption(i,en)}</em>`:''}</div><div class="shop-thumbs"><button data-image="${esc(i.image||'/media/note5.webp')}"${demo ? ` data-image-srcset="${imageSrcset(i.image)}"` : ''}>${en?'Front':'Hadapan'}</button>${i.back?`<button data-image="${esc(i.back)}"${demo ? ` data-image-srcset="${imageSrcset(i.back)}"` : ''}>${en?'Back':'Belakang'}</button>`:''}</div></div><div><h1>${esc(i.title)}</h1><p>SKU: ${esc(i.sku)} &nbsp; <span class="shop-badge ${status.toLowerCase()}">${status==='SOLD'?l.sold:status==='RESERVED'?l.reserved:status==='AVAILABLE'?l.available:(en?'Enquire':'Tanya')}</span></p><strong class="shop-product-price">${money(i.price)}</strong><p>${esc(i.grade||'—')} · ${l.grade}</p>${status==='AVAILABLE'?`<a class="shop-button wide" href="/${base}/beli/${encodeURIComponent(i.sku)}?price=${encodeURIComponent(i.price)}">${waIcon} &nbsp; ${l.buy}</a>`:`<p>${status==='SOLD'?(en?'Previous asking price':'Harga terdahulu'):(en?'Availability requires confirmation.':'Ketersediaan perlu disahkan.')}</p>`}<p class="shop-confirm">${en?'Availability and delivery costs are confirmed by our team. Opening WhatsApp does not reserve an item.':'Ketersediaan dan kos penghantaran disahkan oleh pasukan kami. Membuka WhatsApp tidak menempah item.'}</p></div></div>${heading(en?'Collection details':'Butiran Koleksi')}<div class="shop-spec"><div><p><b>SKU</b> ${esc(i.sku)}</p><p><b>${en?'Category':'Jenis'}</b> ${esc(i.category)}</p><p><b>${en?'Grade':'Gred'}</b> ${esc(i.grade||'—')}</p><p><b>${l.grade}</b> ${en?'Assessed by seller':'Dinilai oleh penjual'}</p></div><div><h3>${en?'Condition':'Keadaan & kecacatan'}</h3><p>${esc(i.description||(en?'Please review the photos and enquire for details.':'Sila rujuk foto dan hubungi kami untuk butiran.'))}</p></div></div>${[[en?'Photos and condition':'Foto & keadaan item',en?'Please examine the item photos carefully.':'Sila teliti foto item.'],[en?'Delivery':'Penghantaran',en?'Delivery is confirmed when you enquire.':'Penghantaran disahkan apabila anda bertanya.'],[en?'How to buy':'Cara membeli',en?'Send an enquiry; our team will confirm availability.':'Hantar pertanyaan; pasukan kami akan mengesahkan ketersediaan.']].map(([a,b])=>`<details class="shop-accordion"><summary>${a}</summary><p>${b}</p></details>`).join('')}${heading(en?'Related collection':'Koleksi Berkaitan')}<div class="shop-grid featured">${items.filter(x=>x.sku!==i.sku&&x.status!=='SOLD').slice(0,3).map(x=>card(x,en,demo,false,shopFeaturedSizes)).join('')}</div></div><script>const productImage = document.querySelector('#shop-product-image');
 for (const button of document.querySelectorAll('[data-image]')) {
   button.addEventListener('click', () => {
