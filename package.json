@@ -1,0 +1,15 @@
+{
+  "name": "warisan-numis",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch dev.mjs",
+    "dev:worker": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --test inventory.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.60.0"
+  }
+}
