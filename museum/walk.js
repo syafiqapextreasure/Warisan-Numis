@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {buildHall,exhibits} from './hall.js';
+import {escape} from '../layout.mjs';
 
 const $=id=>document.getElementById(id);
 const en=document.documentElement.lang==='en', t=(ms,english)=>en?english:ms;
@@ -27,7 +28,25 @@ async function openMuseum(){
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(57,1,.06,50);
   camera.rotation.order='YXZ';camera.position.copy(home);camera.rotation.x=.06;
-  const {obstacles,stations,floor}=await buildHall(scene,renderer,touch);
+  const lang=document.documentElement.lang;
+  const feed='/api/museum?lang='+encodeURIComponent(lang);
+  const inventory=await fetch(feed,{cache:'no-store'});
+  if(!inventory.ok)throw Error('Museum catalogue unavailable');
+  const {rooms}=await inventory.json();
+  const {obstacles,stations,floor,targets}=await buildHall(scene,renderer,touch,rooms);
+  const opaque=scene.children.filter(object=>object.isMesh&&!object.material.transparent&&object!==floor);
+  const pickRay=new T.Raycaster();
+  function pick(x,y){
+    camera.updateMatrixWorld();
+    pickRay.setFromCamera(new T.Vector2(x,y),camera);
+    const hit=pickRay.intersectObjects(targets,false)[0];
+    if(!hit)return null;
+    // Glass is transparent. Timber, cabinet bases and the backs of other frames obstruct the view.
+    pickRay.far=hit.distance+.01;
+    const blocker=pickRay.intersectObjects(opaque,false)[0];
+    pickRay.far=Infinity;
+    return blocker && blocker.distance<hit.distance-.012 ? null : hit.object.userData.item;
+  }
   const keys=new Set(),held=new Map();
   const maxRatio=Math.min(window.devicePixelRatio||1,touch?1.45:1.5);
   let ratio=maxRatio,dirty=true,request=0,last=0,slow=0;
@@ -64,7 +83,7 @@ async function openMuseum(){
   function updateNearby(){
     if(inHero)return;
     let match=null,min=2.9;
-    for(const s of stations){const distance=s.box.distanceToPoint(camera.position);if(distance<min){min=distance;match=s.entry}}
+    for(const s of stations){const distance=s.box.distanceToPoint(camera.position);if(distance<min&&s.items.length){min=distance;match=s}}
     nearest=match;$('inspect').hidden=!match;
   }
   function frame(now){
@@ -105,7 +124,7 @@ async function openMuseum(){
   window.addEventListener('keydown',e=>{
     if(panel?.open||e.ctrlKey||e.metaKey||e.altKey||(inHero&&document.activeElement!==canvas))return;
     const action=keyMap[e.code];if(action){e.preventDefault();keys.add(action);invalidate()}
-    else if(e.code==='KeyE'&&nearest)inspect(nearest);
+    else if(e.code==='KeyE'&&nearest)inspectNearby();
     else if(!inHero&&e.code==='KeyM')showPlan();
   });
   window.addEventListener('keyup',e=>keys.delete(keyMap[e.code]));
@@ -122,11 +141,14 @@ async function openMuseum(){
   canvas.addEventListener('pointerup',e=>{
     if(!drag||drag.id!==e.pointerId)return;
     const click=drag.distance<5;drag=null;looking=false;
-    if(click&&!inHero){
-      const bounds=canvas.getBoundingClientRect(),ray=new T.Raycaster();
-      ray.setFromCamera(new T.Vector2(2*(e.clientX-bounds.left)/bounds.width-1,1-2*(e.clientY-bounds.top)/bounds.height),camera);
-      const targets=stations.map(s=>({s,p:ray.ray.intersectBox(s.box,new T.Vector3())})).filter(h=>h.p).sort((a,b)=>a.p.distanceTo(camera.position)-b.p.distanceTo(camera.position));
-      if(targets.length&&targets[0].p.distanceTo(camera.position)<8)inspect(targets[0].s.entry);
+    if(click){
+      const bounds=canvas.getBoundingClientRect();
+      const item=pick(2*(e.clientX-bounds.left)/bounds.width-1,1-2*(e.clientY-bounds.top)/bounds.height);
+      if(item){
+        if(!inHero)inspect(item);
+        else if(item.sku)location.assign('/'+lang+'/item/'+encodeURIComponent(item.sku));
+        else location.assign('/'+lang+'/sejarah'+(item.era?'#era-'+item.era:''));
+      }
     }
   });
   canvas.addEventListener('lostpointercapture',()=>{drag=null;looking=false});
@@ -134,9 +156,50 @@ async function openMuseum(){
     button.addEventListener('pointerdown',e=>{button.setPointerCapture(e.pointerId);held.set(e.pointerId,button.dataset.move);invalidate()});
     for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,e=>held.delete(e.pointerId));
   }
-  function show(title,body){stop();$('panel-title').textContent=title;$('panel-content').innerHTML=body;panel.showModal();$('close').focus()}
-  function inspect(item){
-    show(item.name[languageIndex],`<img class="exhibit" src="/media/medium/${item.image}.webp" alt="${item.name[languageIndex]}"><p>${item.desc[languageIndex]}</p><a href="/${document.documentElement.lang}/${item.route}">${t('Terokai koleksi','Explore the collection')} →</a>`);
+  let selection=0;
+  function show(title,body){
+    selection++;stop();$('panel-title').textContent=title;$('panel-content').innerHTML=body;
+    if(!panel.open)panel.showModal();
+    $('close').focus();
+  }
+  function inspectNearby(){
+    const aimed=pick(0,0);
+    if(aimed){inspect(aimed);return}
+    if(!nearest)return;
+    const {entry,items}=nearest;
+    show(entry.name[languageIndex],`<p>${t('Pilih objek untuk melihat butirannya.','Choose an object to see its details.')}</p><div class="exhibit-list">${items.map((item,i)=>`<button data-object="${i}"><img alt="" src="${escape(item.image)}">${escape(item.title)}</button>`).join('')}</div>`);
+    for(const button of panel.querySelectorAll('[data-object]'))button.onclick=()=>inspect(items[Number(button.dataset.object)]);
+  }
+  const photo=item=>`<img class="exhibit" src="${escape(item.image)}" alt="${escape(item.title)}">`;
+  async function inspect(item){
+    if(!item.sku){
+      show(item.title,photo(item)+`<p>${t('Koleksi sejarah · Untuk pameran sahaja. Tiada harga jualan.','Historical exhibit · Display only. No sale price.')}</p>`+
+        (item.era?`<a href="/${lang}/sejarah#era-${item.era}">${t('Lihat sejarah','Explore its history')} →</a>`:''));
+      return;
+    }
+    show(item.title,photo(item)+`<p role="status">${t('Menyemak harga dan status…','Checking price and availability…')}</p>`);
+    const current=selection;
+    try {
+      const response=await fetch(feed+'&sku='+encodeURIComponent(item.sku),{cache:'no-store'});
+      if(!response.ok)throw Error(String(response.status));
+      const record=await response.json();
+      if(current!==selection||!panel.open)return;
+      if(record.sku!==item.sku)throw Error('Inventory mismatch');
+      const status={AVAILABLE:t('Tersedia','Available'),SOLD:t('Terjual','Sold'),RESERVED:t('Ditempah','Reserved'),UNKNOWN:t('Belum disahkan','Availability unconfirmed')};
+      const sku=encodeURIComponent(record.sku);
+      const price='RM'+Number(record.price).toFixed(2);
+      const canBuy=record.status==='AVAILABLE';
+      $('panel-title').textContent=record.title;
+      $('panel-content').innerHTML=photo(record)+
+        `<div class="exhibit-facts"><div><small>${record.status==='SOLD'?t('Harga terdahulu','Previous asking price'):t('Harga','Price')}</small><strong>${price}</strong></div><span class="exhibit-state" data-available="${canBuy}">${status[record.status]||status.UNKNOWN}</span></div>
+        <p class="exhibit-id">SKU ${escape(record.sku)}${record.grade?' · '+escape(record.grade):''}</p>
+        ${record.description?'<p>'+escape(record.description)+'</p>':''}
+        ${record.demo?`<p class="caption">${t('Pratonton katalog · Stok sebenar perlu disahkan.','Catalogue preview · Actual stock requires confirmation.')}</p>`:''}
+        <div class="exhibit-actions">${canBuy?`<a class="exhibit-buy" href="/${lang}/beli/${sku}?price=${encodeURIComponent(record.price)}">${t('Beli','Buy')}</a>`:''}<a href="/${lang}/item/${sku}">${t('Butiran item','Item details')} →</a></div>`;
+    } catch(error){
+      if(current!==selection||!panel.open)return;
+      $('panel-content').innerHTML=photo(item)+'<p role="status">'+(error.message==='404'?t('Item ini tidak lagi disenaraikan untuk jualan.','This item is no longer listed for sale.'):t('Harga dan ketersediaan belum dapat disahkan.','Price and availability could not be verified.'))+'</p>';
+    }
   }
   function visit(id){
     const item=exhibits.find(e=>e.id===id);
@@ -152,7 +215,7 @@ async function openMuseum(){
     for(const b of panel.querySelectorAll('[data-stop]'))b.onclick=()=>visit(b.dataset.stop);
   }
   if(!inHero){
-    $('inspect').onclick=()=>{if(nearest)inspect(nearest)};
+    $('inspect').onclick=inspectNearby;
     $('map').onclick=showPlan;
     $('help').onclick=()=>show(t('Panduan kawalan','Controls'),`<ul><li>${t('W / S atau ↑ / ↓ untuk maju dan undur. A / D untuk ke sisi.','W / S or ↑ / ↓ to walk forward and back. A / D to step sideways.')}</li><li>${t('Seret untuk melihat. ← / → untuk berpusing. Page Up / Down untuk mendongak dan menunduk.','Drag to look. ← / → to turn. Page Up / Down to look up and down.')}</li><li>${t('Sentuh anak panah pada skrin untuk berjalan.','On a touch screen, hold the arrows to walk.')}</li><li>${t('Tekan E berhampiran pameran untuk melihat koleksi, atau M untuk pelan dewan.','Press E near a display to view it, or M for the floor plan.')}</li></ul>`);
     $('close').onclick=()=>panel.close();

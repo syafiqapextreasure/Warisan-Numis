@@ -66,3 +66,15 @@ dialog .caption{font-size:13px;color:#dfc998}dialog a{color:#f2cf91}
   #stage,#loading:not(.failure) { transition:none; }
   #loading:not(.failure)::before { animation:none; }
 }
+
+.exhibit-facts,.exhibit-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem;margin:1rem 0}
+.exhibit-facts small,.exhibit-id{font:500 .86rem/1.4 system-ui,sans-serif;color:#dfcba7}
+.exhibit-facts strong{display:block;color:#f4d58b;font-size:1.85rem;font-weight:500}
+.exhibit-state{border:1px solid #a9936b;border-radius:2em;padding:.35em .8em;font:600 .9rem/1.4 system-ui,sans-serif}
+.exhibit-state[data-available="true"]{background:#254734;color:#e0f2dc;border-color:#60815f}
+.exhibit-actions{justify-content:flex-start;gap:1rem}
+.exhibit-actions a{display:inline-flex;min-height:44px;align-items:center}
+.exhibit-actions .exhibit-buy{background:#ecc879;color:#1d291f;text-decoration:none;padding:0 1.1em;border-radius:6px;font-weight:700}
+.exhibit-list{display:grid;gap:.5rem}
+.exhibit-list button{display:flex;align-items:center;gap:.8rem;text-align:left;padding:.5rem;color:inherit;background:#1c3428;border:1px solid var(--line);border-radius:5px;font:inherit;cursor:pointer}
+.exhibit-list img{width:4rem;height:2.7rem;object-fit:contain}

@@ -1,3 +1,4 @@
+import {arrangeMuseum,museumProduct} from './museum/catalogue.mjs';
 import {admin, publicImage} from './admin.mjs';
 import {shop,demoItems} from './shop.mjs';
 import {editorial,editorialTitle,hasArticle} from './editorial.mjs';
@@ -34,6 +35,18 @@ async function handler(request,env) {
  }
  if(!['GET','HEAD'].includes(request.method)) return new Response('',{status:405,headers:{Allow:'GET, HEAD'}});
  if(path==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*/beli/\nSitemap: '+origin+'/sitemap.xml\n');
+ if(path==='/api/museum'){
+   const sku=url.searchParams.get('sku'), en=url.searchParams.get('lang')==='en';
+   const data=env.INVENTORY?await snapshot(env,Boolean(sku)):{items:demoItems,demo:true,verified:Date.now()};
+   if(data.failed&&!data.verified)return Response.json({error:'Inventory unavailable'},{status:503,headers:jsonHeaders});
+   const describe=item=>museumProduct(item,en,!!data.demo,data.failed||stale(data));
+   if(sku){
+     const item=data.items.find(i=>i.sku===sku);
+     return Response.json(item?describe(item):{error:'Item unavailable'},{status:item?200:404,headers:jsonHeaders});
+   }
+   const rooms=Object.fromEntries(Object.entries(arrangeMuseum(data.items)).map(([key,items])=>[key,items.map(describe)]));
+   return Response.json({rooms},{headers:jsonHeaders});
+ }
  if(path==='/api/inventory/version'){return Response.json({version:env.INVENTORY?version(await snapshot(env)):'demo'},{headers:jsonHeaders})}
  if(path==='/sitemap.xml'){const data=env.INVENTORY?await snapshot(env):null;return sitemap(origin,data&&!data.demo?data.items:[])}
  if(path==='/'||path.endsWith('/')||path.endsWith('.html')){

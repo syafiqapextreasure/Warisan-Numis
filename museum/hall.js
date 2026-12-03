@@ -3,11 +3,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export const exhibits = [
-  {id:'notes', name:['Wang Kertas Malaysia','Malaysian Banknotes'], image:'home-note10', route:'kategori/duit-kertas', x:0,z:1.1,view:[0,3.9],desc:['Perhatikan warna dakwat, potret dan sempadan berukir pada ilustrasi wang kertas ini.','Look closely at the ink colours, portrait and engraved borders of these illustrated banknotes.']},
-  {id:'coins', name:['Syiling Malaysia','Malaysian Coins'], image:'sold-3',route:'kategori/syiling',x:-3.25,z:-4,view:[-3.25,-1.7],desc:['Cahaya dari atas menyerlahkan relief dan angka timbul pada permukaan syiling.','Overhead light picks out the relief and raised numerals on the face of each coin.']},
-  {id:'world', name:['Wang Dunia','World Money'], image:'world',route:'kategori/wang-dunia',x:3.25,z:-4,view:[3.25,-1.7],desc:['Bandingkan motif, potret dan warna pada wang kertas dari pelbagai negara.','Compare motifs, portraits and colours across paper currency from different countries.']},
-  {id:'archive', name:['Arkib Wang Kertas','Banknote Archive'], image:'sold-2',route:'arkib-terjual',x:-6.10,z:-.85,view:[-4.2,-.5],desc:['Lihat perbezaan antara denominasi melalui bingkai, rona dan susun atur cetakan.','Trace the differences between denominations through their borders, colours and printed layouts.']},
-  {id:'history', name:['Sejarah Wang','Money Through Time'], image:'ed-occupation',route:'sejarah',x:6.10,z:-.85,view:[4.2,-.5],desc:['Jejaki perubahan wang melalui ilustrasi artifak daripada zaman yang berbeza.','Trace the changing forms of money through illustrated objects from different eras.']},
+  {id:'notes',name:['Wang Kertas Malaysia','Malaysian Banknotes'],x:0,z:1.1,view:[0,3.9]},
+  {id:'coins',name:['Syiling Malaysia','Malaysian Coins'],x:-3.25,z:-4,view:[-3.25,-1.7]},
+  {id:'world',name:['Koleksi Dunia & Aksesori','World Money & Accessories'],x:3.25,z:-4,view:[3.25,-1.7]},
+  {id:'archive',name:['Arkib Terjual','Sold Archive'],x:-6.10,z:-.85,view:[-4.2,-.5]},
+  {id:'history',name:['Sejarah Wang','Money Through Time'],x:6.10,z:-.85,view:[4.2,-.5]}
+
 ];
 
 const up = new T.Vector3(0,1,0);
@@ -18,7 +19,7 @@ const point = new T.Object3D();
 const standard = options => new T.MeshStandardMaterial(options);
 const solid = (color,shine=22) => new T.MeshPhongMaterial({color,shininess:shine});
 
-export async function buildHall(scene, renderer, compact) {
+export async function buildHall(scene, renderer, compact, rooms) {
   const loader = new T.TextureLoader();
   const assetCache = new Map();
   function load(url) {
@@ -30,10 +31,18 @@ export async function buildHall(scene, renderer, compact) {
     return assetCache.get(url);
   }
   const [oak,grain,carving,seal,frieze,boards,panelled,alcove,lime,flutes,foliage] = await Promise.all(['oak','teak','carving','seal','frieze','ceiling','cabinet','bay','plaster','column','leaf'].map(name=>load('/museum/'+name+'.webp')));
-  const pictures={};
-  await Promise.all(['home-note10','sold-0','sold-2','coin-20','coin-10','coin-heraldic','note-ceylon','note-bank','note-occupation','note-current'].map(async name=>{
-    const map=await load((name.startsWith('note-')||name.startsWith('coin-')?'/museum/':'/media/medium/')+name+'.webp');
-    pictures[name]=standard({map,roughness:name.startsWith('coin-')?.38:.85,metalness:name.startsWith('coin-')?.35:0});
+  const en=document.documentElement.lang==='en';
+  const history=[
+    ['note-occupation','Wang Pendudukan Jepun','Japanese Occupation Note','occupation'],
+    ['note-bank','Wang Kertas $10 Bank Negara','Bank Negara $10 Note','bank'],
+    ['note-current','Wang Kertas RM50','Malaysian RM50 Note','current'],
+    ['note-ceylon','Wang Kertas Satu Rupee Ceylon','Ceylon One Rupee Note',null]
+  ].map(([asset,ms,english,era])=>({title:en?english:ms,image:'/museum/'+asset+'.webp',era}));
+  const contents={...rooms,history};
+  const pictures=new Map();
+  await Promise.all([...new Set(Object.values(contents).flat().map(item=>item.texture||item.image))].map(async url=>{
+    try { pictures.set(url,standard({map:await load(url),roughness:.8})); }
+    catch { /* A remote photo can be valid in HTML but unavailable as a WebGL texture. Use its title on the stand. */ }
   }));
   const timber = standard({map:grain,color:0xb99376,roughness:.49});
   const carved = standard({map:carving,color:0xffe3b3,roughness:.56,side:T.DoubleSide});
@@ -185,9 +194,20 @@ export async function buildHall(scene, renderer, compact) {
   for(const x of [-4.75,4.75])plane(carved,x,2.25,11.12,2.6,2.55,0,Math.PI);
   plane(carved,0,2.55,11.10,2.4,3.1,0,Math.PI);
 
-  function mount(mat,x,y,z,w,h,pitch,m){
-    box(ebony,x,y,z,w+.075,h+.075,.045,pitch,0,0,m);
-    plane(mat,x,y-.036*Math.sin(pitch),z+.036*Math.cos(pitch),w,h,pitch,0,0,m);
+  const targets=[];
+  const pickMaterial=new T.MeshBasicMaterial();
+  function mount(item,x,y,z,maxWidth,maxHeight,pitch,m,station){
+    let mat=pictures.get(item.texture||item.image);
+    if(!mat)mat=plaque(item.title);
+    const image=mat.map.image, aspect=image.width/image.height;
+    const w=Math.min(maxWidth,maxHeight*aspect),h=w/aspect;
+    box(ebony,x,y,z,w+.045,h+.045,.045,pitch,0,0,m);
+    const fy=y-.036*Math.sin(pitch),fz=z+.036*Math.cos(pitch);
+    plane(mat,x,fy,fz,w,h,pitch,0,0,m);
+    const hit=new T.Mesh(planeShape,pickMaterial);
+    hit.position.set(x,fy,fz);hit.rotation.x=pitch;hit.scale.set(w+.045,h+.045,1);
+    hit.updateMatrix();hit.matrixWorld.multiplyMatrices(m,hit.matrix);
+    hit.userData={item,station};targets.push(hit);
     box(brass,x,(y+.91)/2,z-.055,.036,Math.max(.08,y-.91),.038,0,0,0,m);
     box(ebony,x,.95,z-.04,w*.36,.053,.22,0,0,0,m);
   }
@@ -223,22 +243,19 @@ export async function buildHall(scene, renderer, compact) {
     }
     b(shade,0,high-.028,depth*.34,width*.94,.017,.018);
     b(glaze,0,(base+high)/2,0,width,high-base,depth);
-    const art=index===0?['sold-0','home-note10','sold-2']:index===1?['coin-heraldic','coin-20','coin-10']:index===2?['note-ceylon','note-occupation']:index===3?['sold-2','sold-0','home-note10','sold-2']:['note-occupation','note-bank','note-current','note-ceylon'];
-    for(let i=0;i<art.length;i++){
-      const x=(i-(art.length-1)/2)*width/(art.length+.26);
-      const w=width/(art.length+.7)*.91;
+    const items=contents[entry.id]||[];
+    const columns=wall?Math.min(4,items.length):items.length;
+    for(let i=0;i<columns;i++){
+      const x=(i-(columns-1)/2)*width/(columns+.26),w=width/(columns+.7)*.91;
       if(wall){
         b(ebony,x,high-.09,.19,.12,.12,.13);
         b(shade,x,high-.157,.19,.08,.015,.09);
         const at=v(x,high-.17,.19).applyMatrix4(m);glow(at.x,at.y,at.z,.43);
       }
-      if(index===1){
-        add(cyl(.5,.5,.045,48),brass,x,1.16,-.045,w,w,w,Math.PI/2-.21,0,0,m);
-        add(new T.CircleGeometry(.5,48),pictures[art[i]],x,1.165,-.027,w,w,1,-.21,0,0,m);
-        b(ebony,x,.96,-.03,w*.64,.055,.22);
-      }else mount(pictures[art[i]],x,wall?1.92:1.25+(i%2)*.085,-.05,w,w*.46,-.24,m);
-      if(wall)mount(pictures[art[(i+1)%art.length]],x,1.10,.16,w*.77,w*.34,-.76,m);
-      else if(index===0&&i!==1)mount(pictures[art[i]],x,.986,.29,w*.68,w*.31,-1.14,m);
+      mount(items[i],x,wall?1.92:1.25+(i%2)*.085,-.05,w,wall?.65:.49,-.24,m,entry.id);
+      const lower=wall?(items[columns+i]||(entry.id==='history'?items[(i+1)%columns]:null)):null;
+      if(lower)mount(lower,x,1.10,.16,w*.77,.39,-.76,m,entry.id);
+      else if(index===0&&i!==1)mount(items[i],x,.986,.29,w*.68,.27,-1.14,m,entry.id);
     }
     const sx=entry.x,sz=entry.z+(wall?0:.25),sy=wall?3.29:3.42;
     const spot=new T.SpotLight(0xffdfac,wall?36:29,7,wall?.92:.76,.50,1.65);
@@ -251,7 +268,7 @@ export async function buildHall(scene, renderer, compact) {
     add(cyl(.065,.078,.018,12),shade,spot.position.x,sy,spot.position.z);
     beam(v(spot.position.x,sy+.15,spot.position.z),v(spot.position.x,4.64,spot.position.z),.014,.014,trim);
     block(entry.x,entry.z,wall?depth+.12:width+.12,wall?width+.12:depth+.12);
-    stations.push({entry,box:new T.Box3(v(entry.x-(wall?depth:width)/2,.02,entry.z-(wall?width:depth)/2),v(entry.x+(wall?depth:width)/2,high,entry.z+(wall?width:depth)/2))});
+    stations.push({entry,items,box:new T.Box3(v(entry.x-(wall?depth:width)/2,.02,entry.z-(wall?width:depth)/2),v(entry.x+(wall?depth:width)/2,high,entry.z+(wall?width:depth)/2))});
   }
   exhibits.forEach(casework);
 
@@ -292,7 +309,7 @@ export async function buildHall(scene, renderer, compact) {
   renderer.shadowMap.needsUpdate=true;
   const floor=reflectiveOak(oak,compact,obstacles);
   scene.add(floor);
-  return {obstacles,stations,floor};
+  return {obstacles,stations,floor,targets};
 }
 
 function reflectiveOak(oak,compact,obstacles){

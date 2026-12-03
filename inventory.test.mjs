@@ -56,3 +56,25 @@ test('the store switches from examples once, enforces conflicts and removes hidd
    assert((await rows()).some(x=>x.sku==='NEW-ID'));
  }finally{sql.close()}
 });
+
+test('museum placements and popups use the same SKU when denominations repeat',async()=>{
+ let source={verified:Date.now(),revision:1,items:cleanRows([
+   {...row,sku:'FIVE-A',category:'Duit Kertas',description:'First note'},
+   {...row,sku:'FIVE-B',category:'Duit Kertas',image:'/media/sold-0.webp',price_myr:70,status:'SOLD',description:'Second note'},
+   {...row,sku:'HIDDEN',publication:'DRAFT'}
+ ])};
+ const reads=[];
+ const env={INVENTORY:{idFromName:n=>n,get:()=>({fetch:path=>{reads.push(path);return Response.json(source)}})}};
+ const api=query=>worker.fetch(new Request('https://example.test/api/museum?lang=en'+query),env);
+ const {rooms}=await(await api('')).json();
+ assert.deepEqual(rooms.notes.map(i=>[i.sku,i.price]),[['FIVE-A',25],['FIVE-B',70]]);
+ assert.equal(rooms.archive[0].sku,'FIVE-B');
+ let item=await(await api('&sku=FIVE-B')).json();assert.equal(item.image,'/media/sold-0.webp');assert.equal(item.status,'SOLD');
+ source.items[0]={...source.items[0],price:30,status:'RESERVED'};
+ item=await(await api('&sku=FIVE-A')).json();assert.equal(item.status,'RESERVED');assert.equal(item.price,30);
+ source={...source,failed:true,items:[{...source.items[0],status:'AVAILABLE'}]};
+ assert.equal((await(await api('&sku=FIVE-A')).json()).status,'UNKNOWN');
+ assert.equal((await api('&sku=FIVE-B')).status,404);
+ assert.equal((await api('&sku=HIDDEN')).status,404);
+ assert(reads.slice(1).every(path=>path.endsWith('/refresh')));
+});
