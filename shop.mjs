@@ -72,7 +72,7 @@ function listing(page, ctx) {
 
   return `
     <section class="shop-list-hero ${sold ? 'sold-hero' : category ? 'category-hero' : ''}">
-      <div><p>${t('KOLEKSI WARISAN NUMIS','WARISAN NUMIS COLLECTION')}</p><h1>${heroTitle}</h1>${intro ? `<p>${intro}</p>` : ''}</div>
+      <div><p>${t('KOLEKSI WARISAN VAULT NUMISMATIC','WARISAN VAULT NUMISMATIC COLLECTION')}</p><h1>${heroTitle}</h1>${intro ? `<p>${intro}</p>` : ''}</div>
     </section>
     <div class="shop-wrap shop-collection ${sold ? 'sold-list' : category ? 'category-list' : ''}" data-initial-category="${esc(initialCategory)}" data-count-label="${countTemplate}" data-count-one="${t('1 item ditemui', '1 item found')}">
       <div class="shop-searchbar" hidden>

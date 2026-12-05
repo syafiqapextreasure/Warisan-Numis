@@ -70,14 +70,14 @@ function inventoryEditor() {
 }
 
 export function adminPage(loggedIn) {
-  const brand = '<a class="admin-brand" href="/admin"><img src="/media/warisan-master-emblem.webp" width="38" height="38" alt=""><span>Warisan Numis</span></a>';
+  const brand = '<a class="admin-brand" href="/admin"><img src="/media/warisan-vault-emblem.webp" width="38" height="38" alt=""><span>Warisan Vault Numismatic</span></a>';
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>${loggedIn ? 'Inventory' : 'Admin sign-in'} | Warisan Numis</title>
-  <link rel="icon" href="/media/warisan-master-emblem.webp">
+  <title>${loggedIn ? 'Inventory' : 'Admin sign-in'} | Warisan Vault Numismatic</title>
+  <link rel="icon" href="/media/warisan-vault-emblem.webp">
   <link rel="stylesheet" href="/admin-panel.css">
   <script defer src="/admin-panel.js"></script>
 </head>

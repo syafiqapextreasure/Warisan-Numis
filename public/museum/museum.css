@@ -8,7 +8,7 @@ body{margin:0}
 header,#hud{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(18px,2.4vw,38px) clamp(18px,3.5vw,76px);gap:16px;pointer-events:none}
 header{top:0;background:linear-gradient(#100f0de3,transparent);padding-bottom:45px}
 .identity{display:flex;align-items:center;gap:clamp(8px,1vw,18px);text-shadow:0 1px 6px #000;font-size:clamp(18px,1.75vw,32px);white-space:nowrap}
-.identity img{border:1px solid #d7ac60;width:clamp(36px,3.4vw,60px);aspect-ratio:1;object-fit:cover;border-radius:50%}
+.identity img{width:clamp(154px,20vw,365px);max-width:54vw;height:auto;filter:drop-shadow(0 1px 4px #060c15)}
 .identity i{height:20px;width:1px;background:#bb996a9c}
 .experience,#hint,.glass,#pad,dialog p,dialog nav,dialog li,dialog .caption,.failure{font-family:system-ui,sans-serif}
 .experience{font-size:clamp(12px,1.06vw,19px);color:#e7d7b9}

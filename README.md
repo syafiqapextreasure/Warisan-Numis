@@ -1,4 +1,4 @@
-# Warisan Numis
+# Warisan Vault Numismatic
 
 A bilingual Malaysian collectibles storefront for Cloudflare Workers. The Worker renders Malay and English pages, reads inventory through a private Google Sheet adapter and confirms the selected SKU before directing a buyer to WhatsApp. The repository includes the museum artwork and web assets.
 
@@ -44,4 +44,8 @@ Cold Apps Script execution, service quotas and network latency affect timing. Va
 The Blog includes collector guides and links to the original WordPress articles and vlog. Keep the original archive available during migration. The bilingual articles include source-linked infographics and an inline player for the WNH vlog. The history page links five dated milestones. The old gallery landing URL redirects to the walkable museum. The decorative entrance uses restrained motion and honours reduced motion preferences. See [search strategy](docs/search.md) and [image provenance](docs/assets.md).
 
 The public sitemap is at /sitemap.xml. Register it with Search Console after the domain is connected. Product pages for sample stock are excluded from indexing.
+
+### Connect www.warisanvault.com
+
+The existing `warisan-numis` Worker owns the production catalogue and bindings. Attach the new hostname to this same Worker. After registering `warisanvault.com` and activating its DNS zone in Cloudflare, add `{"pattern":"www.warisanvault.com","custom_domain":true}` to the Wrangler `routes` array and keep `workers_dev` enabled for existing integrations. Deploy and check HTTPS on the new hostname. Then set `SITE_ORIGIN=https://www.warisanvault.com`. The storefront will use that origin in its canonical URLs, sitemap, structured data and WhatsApp item links, and redirect old public page links to the corresponding new addresses. Before activation, public metadata follows the working hostname.
 

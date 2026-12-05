@@ -23,7 +23,7 @@ const intro = {
   penghantaran: ['Semak butiran penghantaran sebelum membuat bayaran.', 'Check delivery details before paying.'],
   pemulangan: ['Semak keadaan atau beritahu kami jika ada masalah dengan item.', 'Check the condition or tell us if there is an issue with an item.'],
   'soalan-lazim': ['Jawapan untuk membantu anda membeli koleksi.', 'Answers to help you buy with confidence.'],
-  privasi: ['Cara maklumat anda mungkin digunakan semasa berhubung dengan Warisan Numis.', 'How information may be used when you contact Warisan Numis.'],
+  privasi: ['Cara maklumat anda mungkin digunakan semasa berhubung dengan Warisan Vault Numismatic.', 'How information may be used when you contact Warisan Vault Numismatic.'],
   terma: ['Maklumat tentang paparan koleksi dan pertanyaan pembelian.', 'Information on collection listings and purchase enquiries.']
 };
 
@@ -73,6 +73,27 @@ export function editorialTitle(page, { en, slug } = {}) {
   return label?.[en ? 1 : 0] ?? (en ? 'Article unavailable' : 'Artikel tidak tersedia');
 }
 
+const faqItems = [
+    ['buy', 'Bagaimana cara membeli?', 'How do I buy?', 'Pilih item dalam koleksi dan semak SKU, harga serta keadaan. Gunakan butang WhatsApp pada halaman item untuk memulakan pertanyaan jika tersedia.', 'Choose an item and check its SKU, price and condition. Use the WhatsApp button on the item page to start an enquiry when available.'],
+    ['buy', 'Adakah klik WhatsApp menempah item?', 'Does clicking WhatsApp reserve an item?', 'Pertanyaan WhatsApp tidak menempah item. Minta pengesahan ketersediaan dan butiran pembelian sebelum membuat bayaran.', 'A WhatsApp enquiry does not reserve an item. Ask for stock and purchase details to be confirmed before paying.'],
+    ['grade', 'Apakah maksud gred penjual?', 'What is a seller-assessed grade?', 'Gred penjual ialah penilaian keadaan yang dibuat oleh penjual. Gred bebas dinyatakan bersama butiran pensijilan apabila disenaraikan.', 'A seller-assessed grade is the seller’s own assessment. An independent grade is shown with certification details when listed.'],
+    ['grade', 'Bolehkah saya melihat foto tambahan?', 'Can I see additional photos?', 'Hubungi kami dengan SKU dan nyatakan bahagian yang ingin dilihat dengan lebih jelas.', 'Contact us with the SKU and specify the part you would like to see in more detail.'],
+    ['ship', 'Bagaimana kos penghantaran disahkan?', 'How are delivery costs confirmed?', 'Berikan poskod dan SKU semasa bertanya. Minta pilihan, caj dan tarikh anggaran penghantaran sebelum membuat bayaran.', 'Give your postcode and the SKU when you enquire. Ask for delivery options, fees and an estimate before paying.'],
+    ['buy', 'Apakah maksud status Terjual?', 'What does Sold mean?', 'Item tidak tersedia untuk dibeli. Harga dalam arkib ialah harga tawaran terdahulu apabila dipaparkan.', 'The item is unavailable for purchase. Any price shown in the archive is a previous asking price.'],
+    ['return', 'Apakah yang perlu dibuat jika ada isu?', 'What should I do if there is an issue?', 'Hubungi kami dengan SKU, butiran urusan dan gambar item atau bungkusan yang berkaitan.', 'Contact us with the SKU, transaction details and relevant photos of the item or packaging.']
+  ];
+
+export function editorialFaq(en = false) {
+  return faqItems.map(([, ms, english, copy, copyEn]) => ({
+    '@type': 'Question', name: en ? english : ms,
+    acceptedAnswer: { '@type': 'Answer', text: en ? copyEn : copy }
+  }));
+}
+
+export function editorialArticleIntro(slug, en = false) {
+  return posts.find(post => post.slug === slug)?.intro[Number(en)];
+}
+
 export function editorial(page, { en = false, slug, whatsapp } = {}) {
   if (page === 'sejarah-wang') page = 'sejarah';
   const loc = en ? 1 : 0;
@@ -85,7 +106,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   const chat = (label = t('Tanya melalui WhatsApp', 'Ask on WhatsApp')) => whatsapp
     ? btn(whatsapp, label, true) : link('hubungi-kami#saluran', t('Lihat Saluran Hubungan', 'View contact channels'), true);
   const title = editorialTitle(page, { en, slug });
-  const hero = (label = title, desc = intro[page]?.[loc], extra = '') => `<header class="ed-hero ${extra}"${art[page] ? heroArt(art[page]) : ''}><div class="ed-hero-copy">${page === 'blog' ? `<p class="ed-kicker">${t('Jurnal Warisan Numis', 'Warisan Numis journal')}</p>` : ''}<h1>${label}</h1>${desc ? `<p>${desc}</p>` : ''}${['privasi', 'terma'].includes(page) ? `<span class="ed-draft">${t('Draf untuk semakan pemilik', 'Draft for owner review')}</span>` : ''}</div></header>`;
+  const hero = (label = title, desc = intro[page]?.[loc], extra = '') => `<header class="ed-hero ${extra}"${art[page] ? heroArt(art[page]) : ''}><div class="ed-hero-copy">${page === 'blog' ? `<p class="ed-kicker">${t('Jurnal Warisan Vault Numismatic', 'Warisan Vault Numismatic journal')}</p>` : ''}<h1>${label}</h1>${desc ? `<p>${desc}</p>` : ''}${['privasi', 'terma'].includes(page) ? `<span class="ed-draft">${t('Draf untuk semakan pemilik', 'Draft for owner review')}</span>` : ''}</div></header>`;
   const callout = (label, text, actions, image = 'portrait') => `<section class="ed-callout ed-panel">${photo(image, 'loading="lazy"', editorialHalfSizes)}<div><h2>${label}</h2>${text ? `<p>${text}</p>` : ''}<div class="ed-actions">${actions}</div></div></section>`;
   const channelLinks = () => `<div class="ed-actions ed-channels" id="saluran">${channels.map(([label, href]) => btn(href, label)).join('')}</div>`;
   const categories = {
@@ -167,14 +188,15 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   function about() {
     return `${hero()}
       <section class="ed-feature ed-panel">${photo('exhibition', '', '(max-width: 760px) 94vw, 47vw')}<div><h2>${t('Daripada minat, menjadi warisan.', 'From a passion to a legacy.')}</h2>
-      <p>${t('Warisan Numis menghimpunkan cerita dan koleksi wang lama daripada Warisan Numismatic House.', 'Warisan Numis brings together stories and currency collections from Warisan Numismatic House.')}</p>
-      <p>${t('Terokai wang kertas, syiling dan catatan numismatik dalam blog dan muzium maya kami.', 'Discover banknotes, coins and numismatic articles in our blog and virtual museum.')}</p></div></section>
+      <p>${t('Warisan Vault Numismatic menghimpunkan cerita dan koleksi wang lama daripada Warisan Numismatic House.', 'Warisan Vault Numismatic brings together stories and currency collections from Warisan Numismatic House.')}</p>
+      <p>${t('Terokai wang kertas, syiling dan catatan numismatik dalam blog dan muzium maya kami.', 'Discover banknotes, coins and numismatic articles in our blog and virtual museum.')}</p>
+      <p>${t('Warisan Vault Numismatic menawarkan katalog numismatik Malaysia dengan harga dalam RM, muzium maya dan sejarah wang.', 'Warisan Vault Numismatic offers a Malaysian numismatic catalogue priced in RM, a virtual museum and monetary history.')}</p></div></section>
       <div class="ed-grid ed-grid-3 ed-values">
       ${panel(icon('search') + `<h3>${t('Jelas tentang keadaan', 'Clear about condition')}</h3><p>${t('Rujuk gambar dan keterangan item sebelum bertanya.', 'Review item photos and descriptions before enquiring.')}</p>`)}
       ${panel(icon('book') + `<h3>${t('Menghargai sejarah', 'An appreciation of history')}</h3><p>${t('Terokai kisah di sebalik koleksi dalam blog dan muzium maya.', 'Discover the stories behind collections in the blog and virtual museum.')}</p>`)}
       ${panel(icon('chat') + `<h3>${t('Berhubung secara langsung', 'Speak with us directly')}</h3><p>${t('Hubungi kami untuk bertanya tentang item dan penghantaran.', 'Contact us to ask about items and delivery.')}</p>`)}</div>
       <section class="ed-heritage"><h2>${t('Duit Lama, Sejarah Warisan Kita', 'Old Money, Our Shared Heritage')}</h2></section>
-      ${motif(t('Ikuti Warisan Numis', 'Follow Warisan Numis'))}${channelLinks()}
+      ${motif(t('Ikuti Warisan Vault Numismatic', 'Follow Warisan Vault Numismatic'))}${channelLinks()}
       <section class="ed-about-end"><h2>${t('Temui koleksi. Sambung ceritanya.', 'Discover the collection. Continue the story.')}</h2><div class="ed-actions ed-justify-center">${collection()} ${contact()}</div></section>`;
   }
 
@@ -184,22 +206,14 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
     ['ship', 'Penghantaran', 'Delivery'],
     ['return', 'Pemulangan', 'Returns']
   ];
-  const faqItems = [
-    ['buy', 'Bagaimana cara membeli?', 'How do I buy?', 'Pilih item dalam koleksi dan semak SKU, harga serta keadaan. Gunakan butang WhatsApp pada halaman item untuk memulakan pertanyaan jika tersedia.', 'Choose an item and check its SKU, price and condition. Use the WhatsApp button on the item page to start an enquiry when available.'],
-    ['buy', 'Adakah klik WhatsApp menempah item?', 'Does clicking WhatsApp reserve an item?', 'Pertanyaan WhatsApp tidak menempah item. Minta pengesahan ketersediaan dan butiran pembelian sebelum membuat bayaran.', 'A WhatsApp enquiry does not reserve an item. Ask for stock and purchase details to be confirmed before paying.'],
-    ['grade', 'Apakah maksud gred penjual?', 'What is a seller-assessed grade?', 'Gred penjual ialah penilaian keadaan yang dibuat oleh penjual. Gred bebas dinyatakan bersama butiran pensijilan apabila disenaraikan.', 'A seller-assessed grade is the seller’s own assessment. An independent grade is shown with certification details when listed.'],
-    ['grade', 'Bolehkah saya melihat foto tambahan?', 'Can I see additional photos?', 'Hubungi kami dengan SKU dan nyatakan bahagian yang ingin dilihat dengan lebih jelas.', 'Contact us with the SKU and specify the part you would like to see in more detail.'],
-    ['ship', 'Bagaimana kos penghantaran disahkan?', 'How are delivery costs confirmed?', 'Berikan poskod dan SKU semasa bertanya. Minta pilihan, caj dan tarikh anggaran penghantaran sebelum membuat bayaran.', 'Give your postcode and the SKU when you enquire. Ask for delivery options, fees and an estimate before paying.'],
-    ['buy', 'Apakah maksud status Terjual?', 'What does Sold mean?', 'Item tidak tersedia untuk dibeli. Harga dalam arkib ialah harga tawaran terdahulu apabila dipaparkan.', 'The item is unavailable for purchase. Any price shown in the archive is a previous asking price.'],
-    ['return', 'Apakah yang perlu dibuat jika ada isu?', 'What should I do if there is an issue?', 'Hubungi kami dengan SKU, butiran urusan dan gambar item atau bungkusan yang berkaitan.', 'Contact us with the SKU, transaction details and relevant photos of the item or packaging.']
-  ];
+
   const faq = ([, ms, english, copy, copyEn], open = false) => details(t(ms, english), t(copy, copyEn), open);
   const faqHeading = () => motif(t('Soalan Lazim', 'Frequently Asked Questions'));
 
   function buy() {
     const steps = [
       ['buyselect', 'Pilih item', 'Choose an item', 'Semak harga, SKU, gambar dan keadaan. Pilih varian yang tepat jika ada.', 'Check the price, SKU, photos and condition. Select a specific variant if offered.'],
-      ['buyphone', 'Buka WhatsApp', 'Open WhatsApp', 'Buka pertanyaan daripada halaman item. Pastikan SKU item dan varian yang dipilih betul sebelum menghantar mesej.', 'Start from the item page. Check the SKU and selected variant before sending the message.'],
+      ['buy', 'Buka WhatsApp', 'Open WhatsApp', 'Buka pertanyaan daripada halaman item. Pastikan SKU item dan varian yang dipilih betul sebelum menghantar mesej.', 'Start from the item page. Check the SKU and selected variant before sending the message.'],
       ['buydetails', 'Sahkan butiran', 'Confirm the details', 'Sahkan harga, keadaan, ketersediaan, caj penghantaran dan cara pembayaran dengan penjual.', 'Confirm the price, condition, availability, delivery charges and payment instructions with the seller.'],
       ['buyparcel', 'Lengkapkan urusan', 'Complete the purchase', 'Simpan butiran persetujuan dan semak maklumat penghantaran.', 'Keep a record of the agreement and check the delivery details.']
     ];
@@ -246,9 +260,9 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   }
 
   function contactPage() {
-    return `${hero(title, t('Hubungi Warisan Numis', 'Contact Warisan Numis'), 'ed-center ed-short')}
+    return `${hero(title, t('Hubungi Warisan Vault Numismatic', 'Contact Warisan Vault Numismatic'), 'ed-center ed-short')}
       <div class="ed-contact-layout">${photo('contact', '', editorialHalfSizes)}<div class="ed-contact-panels">
-      ${panel(`${icon('chat')}<h2>${whatsapp ? t('Hubungi melalui WhatsApp', 'Contact us on WhatsApp') : t('Hubungi Warisan Numis', 'Contact Warisan Numis')}</h2><p>${t('Tanya tentang item, keadaan dan penghantaran.', 'Ask about items, condition and delivery.')}</p>${chat(t('Buka WhatsApp', 'Open WhatsApp'))}`,'ed-contact-main')}
+      ${panel(`${icon('chat')}<h2>${whatsapp ? t('Hubungi melalui WhatsApp', 'Contact us on WhatsApp') : t('Hubungi Warisan Vault Numismatic', 'Contact Warisan Vault Numismatic')}</h2><p>${t('Tanya tentang item, keadaan dan penghantaran.', 'Ask about items, condition and delivery.')}</p>${chat(t('Buka WhatsApp', 'Open WhatsApp'))}`,'ed-contact-main')}
       ${panel(`<h3>${t('Contoh pertanyaan', 'Example enquiry')}</h3><blockquote>${t('Salam. Saya ingin menyemak ketersediaan dan keadaan item ini. SKU: [SKU item]. Poskod: [poskod anda].', 'Hello. I would like to check the availability and condition of this item. SKU: [item SKU]. Postcode: [your postcode].')}</blockquote>`)}</div></div>
       <div class="ed-grid ed-grid-3 ed-contact-topics">
       ${smallCard('note',t('Pertanyaan Koleksi', 'Collection enquiries'),link('koleksi',t('Lihat koleksi', 'View collection')))}
@@ -265,7 +279,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
       ['WhatsApp & perkhidmatan luar', 'WhatsApp & external services', 'Pautan ke WhatsApp dan platform lain membuka perkhidmatan yang mempunyai notis privasi sendiri.', 'Links to WhatsApp and other platforms open services with their own privacy notices.'],
       ['Keselamatan', 'Security', 'Gunakan saluran hubungan yang disenaraikan pada laman ini dan kongsi hanya maklumat yang berkaitan dengan pertanyaan atau urusan anda.', 'Use the contact channels listed on this site and share only information relevant to your enquiry or transaction.'],
       ['Pilihan anda', 'Your choices', 'Jika anda ingin bertanya tentang maklumat yang pernah dikongsi atau meminta pembetulan, gunakan saluran di halaman Hubungi Kami.', 'To ask about information you have shared or request a correction, use the channels on the Contact page.'],
-      ['Hubungi kami', 'Contact us', 'Hubungi Warisan Numis untuk pertanyaan tentang maklumat yang anda kongsi.', 'Contact Warisan Numis about information you have shared.']
+      ['Hubungi kami', 'Contact us', 'Hubungi Warisan Vault Numismatic untuk pertanyaan tentang maklumat yang anda kongsi.', 'Contact Warisan Vault Numismatic about information you have shared.']
     ];
     const terms = [
       ['Paparan koleksi', 'Collection listings', 'Rujuk SKU, gambar dan keterangan untuk item atau varian yang anda pilih.', 'Check the SKU, photos and description for your selected item or variant.'],
@@ -274,7 +288,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
       ['Keadaan & gred', 'Condition & grading', 'Semak gambar, keadaan dan jenis penilaian. Gred pihak ketiga dirujuk bersama butiran pensijilan jika berkenaan.', 'Check photos, condition and the type of assessment. For independent grades, look for the certification details when applicable.'],
       ['Penghantaran', 'Delivery', 'Sahkan alamat, pilihan penghantaran dan caj sebelum membuat bayaran.', 'Confirm the address, delivery option and charges before paying.'],
       ['Isu & pemulangan', 'Issues & returns', 'Hubungi kami dengan SKU, butiran urusan dan gambar berkaitan jika ada isu dengan item.', 'Contact us with the SKU, transaction details and relevant photos if there is an issue.'],
-      ['Hubungi kami', 'Contact us', 'Untuk pertanyaan tentang paparan koleksi atau urusan pembelian, hubungi Warisan Numis.', 'Contact Warisan Numis with questions about collection listings or a purchase.']
+      ['Hubungi kami', 'Contact us', 'Untuk pertanyaan tentang paparan koleksi atau urusan pembelian, hubungi Warisan Vault Numismatic.', 'Contact Warisan Vault Numismatic with questions about collection listings or a purchase.']
     ];
     const sections = page === 'privasi' ? privacy : terms;
     return `${hero()}<div class="ed-layout ed-layout-left ed-legal">

@@ -31,7 +31,7 @@ export async function buildHall(scene, renderer, compact, rooms) {
     }));
     return assetCache.get(url);
   }
-  const [oak,grain,carving,seal,frieze,boards,panelled,alcove,lime,flutes,foliage] = await Promise.all(['oak','teak','carving','seal','frieze','ceiling','cabinet','bay','plaster','column','leaf'].map(name=>load('/museum/'+name+'.webp')));
+  const [oak,grain,carving,vaultLogo,frieze,boards,panelled,alcove,lime,flutes,foliage] = await Promise.all(['oak','teak','carving','vault-plaque','frieze','ceiling','cabinet','bay','plaster','column','leaf'].map(name=>load('/museum/'+name+'.webp')));
   const en=document.documentElement.lang==='en';
   const history=[
     ['note-occupation','Wang Pendudukan Jepun','Japanese Occupation Note','occupation'],
@@ -161,9 +161,26 @@ export async function buildHall(scene, renderer, compact, rooms) {
   const crest=new T.ShapeGeometry(crestOutline,32),crestUv=crest.attributes.uv;
   for(let i=0;i<crestUv.count;i++)crestUv.setXY(i,.5+crest.attributes.position.getX(i)/4.8,crest.attributes.position.getY(i)/6.09);
   add(crest,niche,0,.1,-10.78);
-  const ring=new T.TorusGeometry(1,.022,8,80);
-  add(new T.CircleGeometry(1,80),new T.MeshBasicMaterial({map:seal}),0,3.45,-10.45,1.62,1.62,1);
-  add(ring,polished,0,3.45,-10.41,1.65,1.65,1.65);
+  function plaqueOutline(width,height,radius) {
+    const w=width/2,h=height/2,shape=new T.Shape();
+    shape.moveTo(-w+radius,-h);shape.lineTo(w-radius,-h);
+    shape.quadraticCurveTo(w,-h,w,-h+radius);shape.lineTo(w,h-radius);
+    shape.quadraticCurveTo(w,h,w-radius,h);shape.lineTo(-w+radius,h);
+    shape.quadraticCurveTo(-w,h,-w,h-radius);shape.lineTo(-w,-h+radius);
+    shape.quadraticCurveTo(-w,-h,-w+radius,-h);
+    return shape;
+  }
+  const plaqueWidth=3.55,plaqueHeight=plaqueWidth*642/772;
+  const rimShape=plaqueOutline(plaqueWidth+.08,plaqueHeight+.08,.14);
+  const rimMesh=new T.ExtrudeGeometry(rimShape,{depth:.095,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.014,bevelThickness:.012});
+  add(rimMesh,polished,0,3.26,-10.60);
+  const enamel=new T.ShapeGeometry(plaqueOutline(plaqueWidth,plaqueHeight,.105));
+  const enamelUv=enamel.attributes.uv;
+  for(let i=0;i<enamelUv.count;i++){
+    enamelUv.setXY(i,enamel.attributes.position.getX(i)/plaqueWidth+.5,enamel.attributes.position.getY(i)/plaqueHeight+.5);
+  }
+  const sign=new T.MeshPhysicalMaterial({map:vaultLogo,bumpMap:vaultLogo,bumpScale:.012,roughness:.68,specularIntensity:.12,emissive:0xffffff,emissiveMap:vaultLogo,emissiveIntensity:.45});
+  add(enamel,sign,0,3.26,-10.489);
   box(stone,0,.14,-10.6,7.5,.28,.98);box(stone,0,.066,-9.98,7.9,.13,.40);
   block(0,-10.65,8.05,1.7);
   // Sample only the four inner corners of the photographed carving. World-space
