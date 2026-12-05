@@ -12,7 +12,10 @@ const stockDependentPages=new Set(['item','kategori','arkib-terjual']);
 const collectionPages=new Set(['home','koleksi',...stockDependentPages]);
 const categories={'duit-kertas':['Duit Kertas Malaysia','Malaysian banknotes'],syiling:['Syiling Malaysia','Malaysian coins'],'wang-dunia':['Wang Dunia','World banknotes'],'buku-aksesori':['Buku & Aksesori','Books and accessories']};
 const jsonHeaders={'Cache-Control':'no-store'};
-const html=(body,status=200)=>new Response(body,{status,headers:{...jsonHeaders,'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
+function html(body,status,withAnalytics) {
+ if(withAnalytics) body=body.replace('</head>','<script defer src="/analytics.js" data-stream="G-L5Q70MJZ84"></script></head>');
+ return new Response(body,{status,headers:{...jsonHeaders,'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
+}
 const live=env=>Boolean(env.SHEET_ENDPOINT && env.SHEET_SECRET && env.INVENTORY);
 const phone=env=>/^\d{7,15}$/.test(env.WHATSAPP_NUMBER||'')?'https://wa.me/'+env.WHATSAPP_NUMBER:null;
 const stale=s=>!s.verified || Date.now()-s.verified>180000;
@@ -78,7 +81,8 @@ async function handler(request,env) {
  if(!/^\/(ms|en)(?:\/|$)/.test(path))return env.ASSETS.fetch(request);
  const [,lang,segment='',encodedSlug,...rest]=path.split('/');
  if(segment==='galeri' && encodedSlug===undefined){url.pathname='/'+lang+'/galeri/3d';return Response.redirect(url,301)}
- if(segment==='galeri' && encodedSlug==='3d' && !rest.length) return html(museumPage(lang==='en',origin));
+ const production=url.origin==='https://www.warisanvault.com';
+ if(segment==='galeri' && encodedSlug==='3d' && !rest.length) return html(museumPage(lang==='en',origin),200,production);
  let slug='';try{slug=decodeURIComponent(encodedSlug||'')}catch{return new Response('Invalid URL',{status:400})}
  const en=lang==='en', tr=(a,b)=>en?b:a, base='/'+lang;
  const alias=segment==='sejarah-wang'&&!slug?'sejarah':segment==='koleksi'&&slug==='duit-kertas-malaysia'?'kategori/duit-kertas':segment==='kategori'&&slug==='duit-kertas-malaysia'?'kategori/duit-kertas':null;
@@ -118,7 +122,7 @@ async function handler(request,env) {
  title=titleCase(title);
  const description=valid?pageDescription(ctx,title):title;
  const structured=valid&&page!=='beli'?structuredData(ctx,title,description):undefined;
- return html(frame({...ctx,metaTitle:title,description,structured,shareImage,noindex:!valid||page==='beli'||(demo&&stockDependentPages.has(page))||['privasi','terma'].includes(page)},content),status);
+ return html(frame({...ctx,metaTitle:title,description,structured,shareImage,noindex:!valid||page==='beli'||(demo&&stockDependentPages.has(page))||['privasi','terma'].includes(page)},content),status,production&&valid&&page!=='beli');
 }
 export default {fetch:handler,async scheduled(event,env){if(live(env))await snapshot(env,true)}};
 

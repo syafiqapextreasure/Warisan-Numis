@@ -274,6 +274,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
 
   function policy() {
     const privacy = [
+      ['Analitik laman', 'Website analytics', 'Dengan izin anda, Google Analytics menggunakan kuki untuk mengukur lawatan ke halaman dan klik pertanyaan. Anda boleh mengubah pilihan pada halaman ini.', 'With your permission, Google Analytics uses cookies to measure page visits and enquiry clicks. You can change your choice on this page.'],
       ['Maklumat yang anda kongsi', 'Information you share', 'Pertanyaan melalui saluran hubungan mungkin mengandungi nama, nombor hubungan dan butiran item yang anda kongsi. Alamat penghantaran diperlukan jika penghantaran dipersetujui.', 'Messages through contact channels may include your name, contact number and details you choose to share. A delivery address is needed if delivery is agreed.'],
       ['Tujuan penggunaan', 'Why it may be used', 'Maklumat tersebut mungkin digunakan untuk menjawab pertanyaan, menyemak item atau mengurus urusan yang telah dipersetujui.', 'This information may be used to reply to enquiries, check item details or arrange an agreed transaction.'],
       ['WhatsApp & perkhidmatan luar', 'WhatsApp & external services', 'Pautan ke WhatsApp dan platform lain membuka perkhidmatan yang mempunyai notis privasi sendiri.', 'Links to WhatsApp and other platforms open services with their own privacy notices.'],
@@ -294,7 +295,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
     return `${hero()}<div class="ed-layout ed-layout-left ed-legal">
       <aside class="ed-sidebar ed-panel"><h2>${t('Kandungan', 'Contents')}</h2><nav aria-label="${t('Kandungan', 'Contents')}">${sections.map(([ms, english], i) => `<a href="#bahagian-${i+1}"><span class="ed-section-number">${String(i+1).padStart(2,'0')}</span> ${t(ms, english)}</a>`).join('')}</nav></aside>
       <div class="ed-policy-list">${sections.map(([ms, english, copy, copyEn], i) => `<section id="bahagian-${i+1}"><span aria-hidden="true" class="ed-section-number">${String(i+1).padStart(2,'0')}</span><div><h2>${t(ms, english)}</h2><p>${t(copy, copyEn)}</p></div></section>`).join('')}
-        <div class="ed-actions">${contact()}</div></div></div>`;
+        <div class="ed-actions">${page==='privasi'?'<button type="button" hidden id="analytics-settings">'+t('Pilihan analitik','Analytics preferences')+'</button>':''}${contact()}</div></div></div>`;
   }
   const pages = {
     blog, artikel: article, sejarah: history, 'tentang-kami': about,
