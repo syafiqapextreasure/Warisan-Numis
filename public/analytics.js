@@ -15,7 +15,7 @@
     started = true;
     window.dataLayer = window.dataLayer || [];
     tag('consent', 'default', {
-      analytics_storage: choice === 'allow' ? 'granted' : 'denied', ad_storage: 'denied',
+      analytics_storage: 'granted', ad_storage: 'denied',
       ad_user_data: 'denied', ad_personalization: 'denied'
     });
     tag('js', new Date());
@@ -70,7 +70,7 @@
     panel.style.cssText = 'position:fixed;z-index:10000;bottom:12px;left:12px;box-sizing:border-box;width:min(380px,calc(100% - 24px));padding:16px 18px;border:1px solid #b89a61;border-radius:10px;background:#0c251d;color:#fff3d7;box-shadow:0 4px 20px #0006;font:16px/1.45 system-ui,sans-serif;text-align:left';
     const message = document.createElement('p');
     message.style.cssText = 'margin:0 0 10px;font:inherit;color:inherit';
-    message.textContent = english ? 'May we use Google Analytics cookies to measure page visits and enquiry clicks?' : 'Benarkan kuki Google Analytics untuk mengukur lawatan halaman dan klik pertanyaan?';
+    message.textContent = english ? 'Google Analytics measures page visits and enquiry clicks. Choose Allow to enable analytics on this browser or Decline to turn it off.' : 'Google Analytics mengukur lawatan halaman dan klik pertanyaan. Pilih Benarkan untuk mengaktifkan analitik pada pelayar ini atau Tolak untuk mematikannya.';
     panel.append(message);
     for (const [value, label] of [['allow', english ? 'Allow' : 'Benarkan'], ['decline', english ? 'Decline' : 'Tolak']]) {
       const button = document.createElement('button');
@@ -82,10 +82,7 @@
         try { localStorage.setItem(key, value); } catch {}
         panel.remove();
         settings?.focus();
-        if (value === 'allow') {
-          if (started) tag('consent', 'update', {analytics_storage: 'granted'});
-          else start();
-        }
+        if (value === 'allow') start();
         else if (started) {
           window['ga-disable-' + stream] = true;
           location.reload();
