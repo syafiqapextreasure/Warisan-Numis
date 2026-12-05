@@ -48,8 +48,8 @@ These are editorial priorities derived from observed competitor content and the 
 ## Set up Google Analytics 4
 
 1. In Analytics use **Admin → Create → Property** under the business account. Name it **Warisan Vault Numismatic**, select the Malaysian reporting time zone (UTC+8) and **MYR**. Under **Data streams**, add a **Web** stream for `https://www.warisanvault.com`. Copy its `G-…` measurement ID. Reuse the existing web stream if the business already has one for this site. [Google Analytics setup](https://support.google.com/analytics/answer/9304153)
-2. The production Worker connects public pages to the Warisan Vault Website stream via the Google tag. The measurement ID is in worker.mjs. The visitor can allow or decline Analytics in either language and revisit that choice on the privacy page. Use this single installation to avoid duplicate page views.
-3. After publishing the tool, open the public homepage and a guide in a fresh browser session, allow analytics where prompted and check **GA4 → Reports → Realtime**. Verify one pageview per navigation.
+2. The production Worker connects public pages to the Warisan Vault Website stream via the Google tag. First visits use cookieless measurement automatically. A saved decline or a browser privacy opt-out suppresses the tag by default. On the privacy page, Allow enables analytics cookies and Decline stops measurement.
+3. To verify collection, open a public page in a fresh session and inspect the GA4 page_view request in browser network tools. To check a consented session in **GA4 → Reports → Realtime**, enable analytics cookies on the privacy page and navigate to a guide.
 4. The site sends whatsapp_enquiry_click when a consenting visitor follows an item purchase link. Mark this event as a key event in GA4 if you want to report buying intent. Confirm completed orders separately.
 5. In **GA4 → Admin → Product links → Search Console links**, select the verified Search Console domain and the matching web stream. This requires Analytics Editor access and verified Search Console ownership. [Link the two accounts](https://support.google.com/analytics/answer/10737381)
 

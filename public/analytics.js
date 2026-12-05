@@ -3,6 +3,7 @@
   const key = 'wv-analytics-choice';
   const english = document.documentElement.lang === 'en';
   const settings = document.getElementById('analytics-settings');
+  const browserOptOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
   let choice;
   let started = false;
   try { choice = localStorage.getItem(key); } catch {}
@@ -14,7 +15,7 @@
     started = true;
     window.dataLayer = window.dataLayer || [];
     tag('consent', 'default', {
-      analytics_storage: 'granted', ad_storage: 'denied',
+      analytics_storage: choice === 'allow' ? 'granted' : 'denied', ad_storage: 'denied',
       ad_user_data: 'denied', ad_personalization: 'denied'
     });
     tag('js', new Date());
@@ -30,7 +31,7 @@
     document.head.append(loader);
     document.addEventListener('click', event => {
       const link = event.target.closest?.('a[href]');
-      if (choice === 'allow' && link?.origin === location.origin && /^\/(ms|en)\/beli\//.test(link.pathname)) {
+      if (choice !== 'decline' && link?.origin === location.origin && /^\/(ms|en)\/beli\//.test(link.pathname)) {
         tag('event', 'whatsapp_enquiry_click', {send_to: stream});
       }
     });
@@ -56,7 +57,10 @@
         try { localStorage.setItem(key, value); } catch {}
         panel.remove();
         settings?.focus();
-        if (value === 'allow') start();
+        if (value === 'allow') {
+          if (started) tag('consent', 'update', {analytics_storage: 'granted'});
+          else start();
+        }
         else if (started) {
           window['ga-disable-' + stream] = true;
           location.reload();
@@ -72,6 +76,5 @@
     settings.hidden = false;
     settings.addEventListener('click', promptChoice);
   }
-  if (choice === 'allow') start();
-  else if (choice !== 'decline') promptChoice();
+  if (choice === 'allow' || (choice !== 'decline' && !browserOptOut)) start();
 })();
