@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import worker from './worker.mjs';
 import {cleanRows,signature} from './inventory.mjs';
 const row={sku:'MY-1',title_ms:'RM5 Malaysia',title_en:'Malaysian RM5',price_myr:25,qty:1,status:'AVAILABLE',publication:'PUBLISHED',image:'/media/owner-rm5-front.webp',private_cost:12};
+test('public production aliases keep one search origin and preserve paths and query strings',async()=>{
+ for(const host of ['warisanvault.com','warisan-numis.mail-82f.workers.dev']){
+   for(const [path,target] of [['/','/ms'],['/en/sejarah?q=ringgit','/en/sejarah?q=ringgit'],['/sitemap.xml','/sitemap.xml']]){
+     const res=await worker.fetch(new Request('https://'+host+path),{});
+     assert.equal(res.status,301);assert.equal(res.headers.get('location'),'https://www.warisanvault.com'+target);
+   }
+   assert.equal((await worker.fetch(new Request('https://'+host+'/api/inventory/version'),{})).status,200);
+ }
+ const sitemap=await (await worker.fetch(new Request('https://www.warisanvault.com/sitemap.xml'),{})).text();
+ assert.match(sitemap,/\/ms\/blog\/harga-duit-lama-malaysia/);assert.doesNotMatch(sitemap,/\/item\/CONTOH/);
+});
 test('only valid public inventory is exposed and missing stock cannot be offered',()=>{
  const [item]=cleanRows([row,{...row,publication:'DRAFT'}]);assert.equal(item.price,25);assert.equal(item.private_cost,undefined);
  for(const update of [{qty:0},{qty:-1},{status:'unexpected'}])assert.equal(cleanRows([{...row,...update}])[0].status,'UNKNOWN');

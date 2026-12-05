@@ -9,6 +9,33 @@ const bnmSeries = 'https://www.bnm.gov.my/en/our-roles/banknotes-coins/circulati
 const collectorGuide = wnh + '/2019/01/25/panduan-mengumpul-koleksi-duit-lama-syiling-wang-kertas/';
 
 export const articleResearch = {
+  'harga-duit-lama-malaysia': {
+    sources: [
+      ['Bank Negara Malaysia • siri wang kertas terdahulu', 'Bank Negara Malaysia • past currency series', bnmSeries],
+      ['PMG • skala gred wang kertas', 'PMG • paper money grading scale', pmg + '/paper-money-grading/grading-scale/'],
+      ['PMG • keputusan Lelongan Trigometric 9, 2019', 'PMG • results of Trigometric Auction 9, 2019', pmg + '/news/article/7305/PMG-Notes-Realize-Strong-Results-at-Trigometric-Auction/']
+    ],
+    graphic: {
+      type: 'objects', title: ['Tiga catatan untuk perbandingan harga', 'Three details to record before comparing prices'],
+      entries: [
+        ['RM', 'Keluaran', 'Issue', 'Catat pengeluar, denominasi, siri atau tahun.', 'Record the issuer, denomination and series or year.'],
+        ['VF', 'Keadaan', 'Condition', 'Catat gred, siapa yang memberinya dan kecacatan yang kelihatan.', 'Record the grade, who assigned it and any visible damage.'],
+        ['≋', 'Rekod jualan', 'Sale record', 'Simpan tarikh, nombor lot, harga dan maklumat fi.', 'Keep the date, lot number, price and fee information.']
+      ]
+    },
+    sections: [
+      ['Kenal pasti wang yang hendak dibandingkan', 'Identify the issue you want to compare', 0, [
+        ['Untuk wang kertas, mulakan dengan nama pengeluar dan nilai yang tercetak. Padankan reka bentuk kedua-dua muka dengan siri dalam rujukan Bank Negara Malaysia. Kemudian semak tandatangan dan awalan nombor siri. Untuk syiling lama, catat tahun, denominasi dan reka bentuk pada kedua-dua muka.', 'For a banknote, start with the printed issuer and denomination. Match the design on both sides to a series in the Bank Negara Malaysia reference, then check the signature and serial prefix. For a coin, record the date, denomination and design on each face.']
+      ]],
+      ['Bandingkan keadaan menggunakan foto', 'Compare condition using photographs', 1, [
+        ['Dua wang kertas dengan reka bentuk yang sama boleh berbeza dari segi lipatan, koyak kecil atau kesan kotoran. Semak foto kedua-dua muka dan minta gambar dekat bahagian yang kurang jelas. Jika satu rekod menyatakan gred PMG dan satu lagi hanya menyebut gred penjual, catat perbezaan itu sebelum membandingkan harga.', 'Two notes with the same design can differ in folds, edge tears or staining. Check both faces and ask for a close-up of any unclear area. If one record has a PMG grade and the other carries a seller’s assessment, record that difference before comparing their prices.']
+      ]],
+      ['Cara membaca keputusan lelongan', 'How to read an auction result', 2, [
+        ['Dalam Lelongan Trigometric 9 pada 2019, PMG merekodkan RM11,000 bagi lot 9202, wang kertas Malaysia 100 ringgit keluaran 1967 bergred PMG 63 EPQ. Angka itu merujuk kepada spesimen, gred dan tarikh tersebut. Wang kertas 100 ringgit daripada siri lain memerlukan rekod perbandingan sendiri.', 'At Trigometric Auction 9 in 2019, PMG recorded RM11,000 for lot 9202, a Malaysian 1967 100-ringgit note graded PMG 63 EPQ. That figure belongs to that specimen, grade and sale date. A 100-ringgit note from another series needs its own comparable sales.'],
+        ['Untuk rekod sendiri, asingkan harga yang diminta dalam iklan daripada keputusan jualan. Semak sama ada angka lelongan sudah termasuk premium pembeli. Jika hanya satu lot sepadan, simpan rujukannya dan nyatakan bahawa bukti harga masih terhad.', 'In your notes, keep asking prices separate from completed sales. Check whether the auction figure includes the buyer’s premium. If you find only one comparable lot, keep its reference and record that the price evidence is limited.']
+      ]]
+    ]
+  },
   'duit-penjajahan-jepun': {
     sources: [
       ['Australian War Memorial • nota satu dolar, siri kedua', 'Australian War Memorial • second-series one-dollar note', 'https://www.awm.gov.au/collection/C1138218'],

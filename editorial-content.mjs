@@ -12,6 +12,11 @@ export const posts = [
     source: legacy + '/2025/12/23/wnh-vlog2-duit-penjajahan-jepun-di-tanah-melayu/'
   },
   {
+    slug: 'harga-duit-lama-malaysia', kind: 'guide', art: 'grade',
+    title: ['Cara semak harga duit lama Malaysia', 'How to compare Malaysian banknote and coin prices'],
+    intro: ['Untuk membandingkan harga duit lama Malaysia, padankan keluaran, denominasi dan keadaan dengan rekod jualan bertarikh. Wang dengan nilai muka yang sama boleh datang daripada siri yang berbeza.', 'To compare Malaysian banknote and coin prices, match the issue, denomination and condition against a dated sale. Two pieces with the same face value can belong to different series.']
+  },
+  {
     slug: 'memahami-gred-wang-kertas', kind: 'guide', art: 'grade', hero: 'article',
     title: ['Memahami Gred Wang Kertas', 'Understanding Banknote Grades'],
     intro: ['Kenali istilah gred dan periksa keadaan wang kertas sebelum memilih item untuk koleksi.', 'Learn the grading terms and inspect a banknote’s condition before choosing it for your collection.'],
@@ -43,8 +48,8 @@ export const posts = [
   },
   {
     slug: 'duit-kertas-pertama-malaysia', kind: 'history', art: 'current',
-    title: ['Duit Kertas Pertama Malaysia', 'Malaysia’s First Banknotes'],
-    intro: ['Kenali siri wang kertas pertama yang dikeluarkan oleh Bank Negara Malaysia.', 'Explore the first series of banknotes issued by Bank Negara Malaysia.'],
+    title: ['Wang kertas Malaysia siri pertama (1967)', 'Malaysia’s first-series banknotes (1967)'],
+    intro: ['Pada 1967, Bank Negara Malaysia menerbitkan wang kertas siri pertamanya dalam lima denominasi. Kenali reka bentuk, tandatangan dan perubahan dalam siri ini.', 'Bank Negara Malaysia issued its first series of banknotes in five denominations in 1967. Learn to identify the designs, signatures and changes within the series.'],
     source: legacy + '/2021/03/22/duit-kertas-siri-pertama-malaysia/'
   }
 ];

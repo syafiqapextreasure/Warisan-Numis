@@ -1,4 +1,5 @@
 import {editorialArticleIntro, editorialFaq} from './editorial.mjs';
+import {posts} from './editorial-content.mjs';
 import {brandName as brand, brandLogo} from './layout.mjs';
 
 const descriptions = {
@@ -36,8 +37,15 @@ export function structuredData(ctx, title, description) {
   const graph=[organization,site,document];
   if(page==='soalan-lazim') document.mainEntity=editorialFaq(en);
   if(page==='artikel'){
+    const post=posts.find(entry=>entry.slug===ctx.slug);
+    const image=post.videoId?'/media/vlog2-editorial.webp':'/media/ed-'+(post.hero||post.art)+'.webp';
     document.mainEntity={'@id':url+'#article'};
-    graph.push({...document.mainEntity,'@type':'BlogPosting',headline:title,description,inLanguage:lang,url,mainEntityOfPage:{'@id':document['@id']},publisher});
+    document.breadcrumb={'@id':url+'#breadcrumb'};
+    graph.push({...document.mainEntity,'@type':'BlogPosting',headline:title,description,image:origin+image,inLanguage:lang,url,mainEntityOfPage:{'@id':document['@id']},publisher});
+    graph.push({...document.breadcrumb,'@type':'BreadcrumbList',itemListElement:[
+      {'@type':'ListItem',position:1,name:'Blog',item:origin+'/'+lang+'/blog'},
+      {'@type':'ListItem',position:2,name:title,item:url}
+    ]});
   }
   if(page==='item' && item && !demo){
     const product={'@type':'Product','@id':url+'#product',sku:item.sku,name:item.title,description,image:new URL(item.image,origin).href,url};

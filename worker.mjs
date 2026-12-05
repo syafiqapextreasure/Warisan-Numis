@@ -30,9 +30,12 @@ function sitemap(origin,data) {
  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+entries.join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8'}});
 }
 async function handler(request,env) {
- const url=new URL(request.url), path=url.pathname, origin=env.SITE_ORIGIN?new URL(env.SITE_ORIGIN).origin:url.origin;
- if(origin==='https://www.warisanvault.com' && url.hostname==='warisan-numis.mail-82f.workers.dev' && ['GET','HEAD'].includes(request.method) && (path==='/'||/^\/(ms|en)(?:\/|$)/.test(path))){
-   return Response.redirect(origin+path+url.search,301);
+ const url=new URL(request.url), path=url.pathname;
+ const productionHosts=['warisanvault.com','www.warisanvault.com','warisan-numis.mail-82f.workers.dev'];
+ const origin=productionHosts.includes(url.hostname)?'https://www.warisanvault.com':env.SITE_ORIGIN?new URL(env.SITE_ORIGIN).origin:url.origin;
+ const publicRoute=path==='/' || /^\/(ms|en)(?:\/|$)/.test(path) || ['/sitemap.xml','/robots.txt','/llms.txt'].includes(path);
+ if(productionHosts.includes(url.hostname) && url.origin!==origin && ['GET','HEAD'].includes(request.method) && publicRoute){
+   return Response.redirect(origin+(path==='/'?'/ms':path)+url.search,301);
  }
  if(path==='/admin'||path.startsWith('/admin/')){
    try{return await admin(request,env)}catch{return Response.json({error:'The catalogue service is unavailable. Check the inventory connection and reload before retrying.'},{status:503,headers:jsonHeaders})}

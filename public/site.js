@@ -16,19 +16,35 @@ if(document.body.dataset.inventory==='yes'){
 
 const museumHero = document.querySelector('.museum-hero-canvas');
 if (museumHero && !navigator.connection?.saveData) {
-  const loadMuseum = () => import('/museum/walk.js').catch(() => {
+  let started=false;
+  const loadMuseum = () => {
+    if(started)return;
+    started=true;
+    import('/museum/walk.js').catch(() => {
     museumHero.hidden = true;
-  });
+    });
+  };
+  // Give the entrance image and navigation the network first. An interested visitor
+  // can still start the 3D scene as soon as they focus or touch the canvas.
+  museumHero.addEventListener('pointerdown',loadMuseum,{once:true});
+  museumHero.addEventListener('focus',loadMuseum,{once:true});
+  const afterPaint = () => {
+    const schedule=()=> 'requestIdleCallback' in window
+      ? window.requestIdleCallback(loadMuseum,{timeout:1200})
+      : setTimeout(loadMuseum,0);
+    if(document.readyState==='complete')schedule();
+    else window.addEventListener('load',schedule,{once:true});
+  };
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
         observer.disconnect();
-        loadMuseum();
+        afterPaint();
       }
     });
     observer.observe(museumHero);
   } else {
-    loadMuseum();
+    afterPaint();
   }
 }
 
