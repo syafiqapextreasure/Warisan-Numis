@@ -2,7 +2,7 @@ import {arrangeMuseum,museumProduct} from './museum/catalogue.mjs';
 import {admin, publicImage} from './admin.mjs';
 import {shop,demoItems} from './shop.mjs';
 import {editorial,editorialTitle,hasArticle} from './editorial.mjs';
-import {posts} from './editorial-content.mjs';
+import {blogHome,posts} from './editorial-content.mjs';
 import {museumPage} from './museum/page.mjs';
 import {brandName,escape,frame,names,titleCase} from './layout.mjs';
 import {pageDescription,structuredData} from './discovery.mjs';
@@ -24,7 +24,7 @@ const slugFor=page=>page==='home'?'':'/'+page;
 const generalPages=Object.keys(names).filter(k=>!['kategori','item','artikel'].includes(k));
 function sitemap(origin,data) {
  const cataloguePublic=data && !data.demo;
- const pages=generalPages.filter(page=>!['terma','privasi'].includes(page) && (cataloguePublic || !stockDependentPages.has(page)));
+ const pages=generalPages.filter(page=>!['terma','privasi','blog'].includes(page) && (cataloguePublic || !stockDependentPages.has(page)));
  const routes=[...pages.map(slugFor),...posts.map(p=>'/blog/'+p.slug)];
  if(cataloguePublic) routes.push(...Object.keys(categories).map(s=>'/kategori/'+s),...data.items.map(i=>'/item/'+encodeURIComponent(i.sku)));
  const entries=routes.flatMap(route=>{
@@ -52,12 +52,13 @@ async function handler(request,env) {
    const result=await snapshot(env,true);return Response.json({ok:!result.failed},{status:result.failed?503:200});
  }
  if(!['GET','HEAD'].includes(request.method)) return new Response('',{status:405,headers:{Allow:'GET, HEAD'}});
+ if(/^\/(?:(?:ms|en)\/)?blog(?:\.html|\/)?$/.test(path))return Response.redirect(blogHome,301);
  if(path==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /*/beli/\nSitemap: '+origin+'/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8'}});
  if(path==='/llms.txt'){
    const lines=['# '+brandName,'','> Malaysian numismatic catalogue, virtual museum and collecting guides in Bahasa Melayu and English. Prices are in MYR. Consult the item page for current availability.'];
    for(const [lang,label] of [['ms','Bahasa Melayu'],['en','English']]){
      lines.push('','## '+label,'');
-     for(const page of ['home','koleksi','galeri/3d','sejarah','blog','soalan-lazim','tentang-kami','hubungi-kami']) lines.push('- ['+names[page][Number(lang==='en')]+']('+origin+'/'+lang+slugFor(page)+')');
+     for(const page of ['home','koleksi','galeri/3d','sejarah','blog','soalan-lazim','tentang-kami','hubungi-kami']) lines.push('- ['+names[page][Number(lang==='en')]+']('+(page==='blog'?blogHome:origin+'/'+lang+slugFor(page))+')');
    }
    return new Response(lines.join('\n')+'\n',{headers:{'Content-Type':'text/plain; charset=utf-8'}});
  }

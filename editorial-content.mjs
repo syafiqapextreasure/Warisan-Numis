@@ -1,4 +1,5 @@
 export const legacy = 'https://warisanumistik.wordpress.com';
+export const blogHome = legacy + '/';
 export const pmg = 'https://www.pmgnotes.com/paper-money-grading/grading-scale/';
 export const bnm = 'https://www.bnm.gov.my/en/our-roles/banknotes-coins/circulation-commemorative-banknotes-coins/past-currency-series/';
 

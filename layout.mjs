@@ -1,3 +1,4 @@
+import { blogHome } from './editorial-content.mjs';
 import { responsiveImageAttributes } from './responsive-images.mjs';
 
 export const escape = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,8 +18,8 @@ export const names = {
 };
 export function frame(ctx, content) {
  const {en,page,origin,path,metaTitle,description,structured,noindex,whatsapp,revision,poll}=ctx, lang=en?'en':'ms', base='/'+lang, tr=(a,b)=>en?b:a;
- const active=['kategori','item','arkib-terjual'].includes(page)?'koleksi':page==='artikel'?'blog':page;
- const link=(key)=>`<a href="${base}/${key}" ${key===active?'aria-current="page"':''}>${escape(key==='koleksi'?(en?'Collection':'Koleksi'):names[key][Number(en)])}</a>`;
+ const active=['kategori','item','arkib-terjual'].includes(page)?'koleksi':page;
+ const link=(key)=>`<a href="${key==='blog'?blogHome:base+'/'+key}" ${key===active?'aria-current="page"':''}>${escape(key==='koleksi'?(en?'Collection':'Koleksi'):names[key][Number(en)])}</a>`;
  const primary=['koleksi','galeri/3d','sejarah','blog','tentang-kami'].map(link).join('');
  const contact=whatsapp || base+'/hubungi-kami';
  const socialIcons={wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.3-.4A8 8 0 1 1 12 20Zm4.4-5.8c-.2-.1-1.4-.7-1.6-.7s-.4-.1-.5.2-.6.7-.7.8-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.1 0-.3 0-.4L9.8 8c-.1-.4-.3-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.2.9 2.4c.1.1 1.6 2.5 3.9 3.5 1.9.8 2.3.6 2.7.6s1.3-.5 1.4-1 .2-.9.2-1-.1-.2-.2-.2Z"/></svg>',ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>',fb:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12Z"/></svg>'};

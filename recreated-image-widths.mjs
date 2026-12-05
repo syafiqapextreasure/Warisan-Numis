@@ -1,5 +1,9 @@
 // Native widths verified against the deployed WebP headers.
 export const recreatedWidths = {
+  'ed-timeline-sultanates.webp': 1376,
+  'ed-timeline-occupation.webp': 1376,
+  'ed-timeline-british-malaya.webp': 1600,
+  'ed-timeline-postwar.webp': 1600,
   'album.webp': 1475,
   'blog-banner.webp': 2170,
   'book.webp': 1312,

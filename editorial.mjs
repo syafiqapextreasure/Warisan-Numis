@@ -1,5 +1,5 @@
-import { moneyEras } from './money-history.mjs';
-import { bnm, channels, posts } from './editorial-content.mjs';
+import { eraNavigation, moneyEras } from './money-history.mjs';
+import { blogHome, bnm, channels, posts } from './editorial-content.mjs';
 import { articleResearch } from './editorial-research.mjs';
 import { imageSrcset, responsiveImageAttributes } from './responsive-images.mjs';
 
@@ -42,7 +42,7 @@ const photo = (name, attrs = '', sizes = '94vw') => {
 };
 const editorialCardSizes = '(max-width: 760px) 46vw, 31vw';
 const editorialHalfSizes = '(max-width: 450px) 94vw, 46vw';
-const editorialTimelineSizes = '(max-width: 450px) 94vw, 44vw';
+const editorialTimelineSizes = '(max-width: 760px) 94vw, 44vw';
 function heroArt(name) {
   const path = img(name);
   const small = imageSrcset(path) ? `url('/media/small/ed-${name}.webp')` : `url('${path}')`;
@@ -98,7 +98,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   if (page === 'sejarah-wang') page = 'sejarah';
   const loc = en ? 1 : 0;
   const t = (ms, english) => en ? english : ms;
-  const path = (route) => `/${en ? 'en' : 'ms'}/${route}`;
+  const path = (route) => route === 'blog' ? blogHome : `/${en ? 'en' : 'ms'}/${route}`;
   const link = (route, label, strong) => btn(path(route), label, strong);
   const read = t('Baca Artikel', 'Read article');
   const collection = () => link('koleksi', t('Lihat Koleksi', 'View collection'), true);
@@ -121,18 +121,6 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
   };
   const filter = (placeholder, options) => `<div class="ed-filter" hidden><label class="ed-search">${icon('search')}<input type="search" data-ed-search placeholder="${placeholder}" aria-label="${placeholder}"></label><div class="ed-actions" role="group" aria-label="${t('Tapis mengikut topik', 'Filter by topic')}">${[['all', t('Semua', 'All')], ...options].map(([key, label]) => `<button type="button" class="ed-btn" data-ed-filter="${key}" aria-pressed="${key === 'all'}">${label}</button>`).join('')}</div></div>`;
   const results = () => `<p class="ed-empty" data-ed-empty role="status" hidden>${t('Tiada padanan. Cuba kata carian lain atau pilih Semua.', 'No matches. Try another search term or choose All.')}</p>`;
-
-  function blog() {
-    const [feature, ...entries] = posts;
-    return `${hero(title, undefined, 'ed-center')}
-      <div data-ed-directory>
-        ${filter(t('Cari artikel atau video', 'Search articles or videos'), Object.entries(categories))}
-        <article data-entry data-kind="video" class="ed-feature ed-panel">${photo('feature', '', '(max-width: 760px) 94vw, 58vw')}<div><p class="ed-kicker">${t('Artikel Pilihan', 'Featured article')}</p><h2>${feature.title[loc]}</h2><p>${feature.intro[loc]}</p>${link('blog/' + feature.slug, read, true)}</div></article>
-        ${motif(t('Daripada Arkib Kami', 'From Our Archive'))}
-        <div class="ed-grid ed-grid-3">${entries.map(postCard).join('')}</div>
-        ${results()}
-      </div>${callout(t('Temui koleksi berkaitan.', 'Discover the collection.'), '', collection())}`;
-  }
 
   function article() {
     const post = posts.find((entry) => entry.slug === slug);
@@ -181,9 +169,8 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
 
   function history() {
     return `${hero(title, undefined, 'ed-center ed-history-hero')}
-      <div class="ed-history-strip">${moneyEras.map(({id}) => photo(id, '', '18vw')).join('')}</div>
-      <nav class="ed-era-nav ed-panel" aria-label="${t('Pilih zaman', 'Choose an era')}">${moneyEras.map(era => `<a href="#era-${era.id}"><small>${era.date[loc]}</small>${era.title[loc]}</a>`).join('')}</nav>
-      <ol class="ed-timeline ed-money-timeline">${moneyEras.map(era => `<li data-money-era id="era-${era.id}">${photo(era.id, 'loading="lazy"', editorialTimelineSizes)}${panel(`<p class="milestone-date">${era.date[loc]}</p><h2>${era.title[loc]}</h2><p>${era.detail[loc]}</p><div class="era-sources">${era.story ? `<a class="ed-textlink" href="${path('blog/' + era.story)}">${read} ›</a>` : ''}<a href="${era.source}">${era.publisher} ↗</a></div>`)}</li>`).join('')}</ol>
+      ${eraNavigation(en)}
+      <ol class="ed-timeline ed-money-timeline">${moneyEras.map(era => `<li data-money-era id="era-${era.id}">${photo(era.art, 'loading="lazy"', editorialTimelineSizes)}${panel(`<p class="milestone-date">${era.date[loc]}</p><h2${era.id==='bank'?' id="era-current"':''}>${esc(era.title[loc])}</h2><p>${era.detail[loc]}</p><div class="era-sources">${era.story ? `<a class="ed-textlink" href="${path('blog/' + era.story)}">${read} ›</a>` : ''}<a href="${era.source}">${era.publisher} ↗</a></div>`)}</li>`).join('')}</ol>
       <div class="ed-actions ed-justify-center">${link('blog', t('Baca Blog', 'Read the blog'), true)} ${collection()}</div>`;
   }
 
@@ -300,7 +287,7 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
         <div class="ed-actions">${page==='privasi'?'<button type="button" hidden id="analytics-settings">'+t('Pilihan analitik','Analytics preferences')+'</button>':''}${contact()}</div></div></div>`;
   }
   const pages = {
-    blog, artikel: article, sejarah: history, 'tentang-kami': about,
+    artikel: article, sejarah: history, 'tentang-kami': about,
     'cara-membeli': buy, penghantaran: delivery, pemulangan: returns, 'soalan-lazim': questions,
     'hubungi-kami': contactPage, privasi: policy, terma: policy
   };

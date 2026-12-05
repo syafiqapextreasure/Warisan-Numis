@@ -125,3 +125,33 @@
     gap: 1.1vw;
   }
 }
+.currency-periods {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(.45rem, .8vw, .85rem);
+  margin-block: .85rem 1.25rem;
+}
+.currency-periods a {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  color: #faf0da; text-decoration: none; border: 1px solid #76613a;
+  border-radius: .45rem; background: linear-gradient(135deg,#182f24,#0a2119);
+}
+.currency-periods a:is(:hover,:focus-visible) { border-color: #f0cc83; }
+.currency-periods a > img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  object-fit: contain; background: #0f1913;
+}
+.currency-periods a > span { display: grid; gap: .26rem; padding: .6rem .72rem .8rem; }
+.currency-periods small { color: #ebca88; font: 650 .83rem/1.3 system-ui,sans-serif; }
+.currency-periods strong { font: 600 1rem/1.26 Georgia,serif; overflow-wrap: anywhere; }
+@media (max-width:1300px) {
+  .currency-periods { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+  .currency-periods { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:520px) {
+  .currency-periods { grid-template-columns: 1fr; gap: .48rem; }
+  .currency-periods a { display: grid; grid-template-columns: 30% minmax(0,1fr); align-items: center; }
+  .currency-periods a > span { padding: .55rem .65rem; }
+}

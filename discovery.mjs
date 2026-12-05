@@ -1,5 +1,5 @@
 import {editorialArticleIntro, editorialFaq} from './editorial.mjs';
-import {posts} from './editorial-content.mjs';
+import {blogHome,posts} from './editorial-content.mjs';
 import {brandName as brand, brandLogo} from './layout.mjs';
 
 const descriptions = {
@@ -43,7 +43,7 @@ export function structuredData(ctx, title, description) {
     document.breadcrumb={'@id':url+'#breadcrumb'};
     graph.push({...document.mainEntity,'@type':'BlogPosting',headline:title,description,image:origin+image,inLanguage:lang,url,mainEntityOfPage:{'@id':document['@id']},publisher});
     graph.push({...document.breadcrumb,'@type':'BreadcrumbList',itemListElement:[
-      {'@type':'ListItem',position:1,name:'Blog',item:origin+'/'+lang+'/blog'},
+      {'@type':'ListItem',position:1,name:'Blog',item:blogHome},
       {'@type':'ListItem',position:2,name:title,item:url}
     ]});
   }
