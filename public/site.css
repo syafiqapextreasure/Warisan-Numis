@@ -35,10 +35,6 @@
 }
 
 /* Warisan Vault identity */
-.mast {
-  background: #081627;
-  border-bottom-color: #866c41;
-}
 .mast-in {
   gap: clamp(.7rem, 1.5vw, 1.5rem);
   padding: .48rem clamp(1rem, 4.5vw, 4rem);
@@ -66,12 +62,6 @@
 .wa {
   white-space: nowrap;
 }
-#site-menu, #site-search {
-  background: #0b1d2e;
-}
-#site-search input, #site-search button {
-  background: #081627;
-}
 #site-menu .menu-brand {
   padding: .4rem 0 .7rem;
 }
@@ -79,14 +69,8 @@
   width: min(230px, 75%);
   margin: auto;
 }
-.menu-foot a:last-child {
-  color: #081627;
-}
 .menu-foot .wa-icon {
   vertical-align: -.18em;
-}
-.global-foot, [data-page="home"] .global-foot {
-  background: #081627;
 }
 .foot-brand {
   display: block;
@@ -94,12 +78,6 @@
 }
 .global-foot .foot-brand:hover img {
   transform: none;
-}
-.socials a {
-  background: #112637;
-}
-.socials a:hover {
-  background: #1d3447;
 }
 
 @media (max-width: 1090px) {

@@ -1,5 +1,5 @@
 import { museumDialog } from './dialog.mjs';
-import { brandName as brand, escape } from '../layout.mjs';
+import { brandName as brand, brandShareImage, entranceAlt, escape } from '../layout.mjs';
 
 export function museumPage(en,origin='https://www.warisanvault.com') {
   const t = (ms, english) => en ? english : ms;
@@ -7,7 +7,7 @@ export function museumPage(en,origin='https://www.warisanvault.com') {
   const title=t('Muzium 3D Duit Lama Malaysia','Malaysian Numismatic 3D Museum')+' | '+brand;
   const description=t('Lawati muzium maya Warisan Vault Numismatic. Terokai wang kertas lama Malaysia, syiling dan sejarah mata wang dalam dewan 3D interaktif.','Walk through the Warisan Vault Numismatic virtual museum to explore Malaysian banknotes, coins and currency history in an interactive 3D hall.');
   const museumUrl=lang=>origin+'/'+lang+'/galeri/3d';
-  const url=museumUrl(lang),image=origin+'/museum/entry-desktop.webp';
+  const url=museumUrl(lang),image=origin+brandShareImage;
   const structured={'@context':'https://schema.org','@type':'WebPage','@id':url+'#webpage',url,name:title,description,inLanguage:lang,image,isPartOf:{'@id':origin+'/#website'},publisher:{'@id':origin+'/#organization'}};
   const icons = {
     exit: '<path d="M14 5h5v14h-5M4 12h11m-4-4 4 4-4 4"/>',
@@ -16,11 +16,11 @@ export function museumPage(en,origin='https://www.warisanvault.com') {
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>'
   };
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg>';
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091a2b">
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#001a13">
   <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${escape(url)}">
   ${['ms','en','x-default'].map(locale=>`<link rel="alternate" hreflang="${locale}" href="${escape(museumUrl(locale==='x-default'?'ms':locale))}">`).join('')}
-  <meta property="og:type" content="website"><meta property="og:site_name" content="${brand}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:locale" content="${lang}_MY"><meta property="og:locale:alternate" content="${en?'ms':'en'}_MY"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(image)}"><meta property="og:image:alt" content="${t('Dewan pameran Warisan Vault Numismatic','The Warisan Vault Numismatic exhibition hall')}">
-  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${escape(image)}"><link rel="stylesheet" href="/museum/museum.css"><link rel="stylesheet" href="/museum/dialog.css"><link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="website"><meta property="og:site_name" content="${brand}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:locale" content="${lang}_MY"><meta property="og:locale:alternate" content="${en?'ms':'en'}_MY"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="${entranceAlt(en)}">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${escape(image)}"><meta name="twitter:image:alt" content="${entranceAlt(en)}"><link rel="stylesheet" href="/museum/museum.css"><link rel="stylesheet" href="/museum/dialog.css"><link rel="icon" href="/favicon.ico">
   <script type="application/ld+json">${JSON.stringify(structured).replace(/</g,'\\u003c')}</script></head>
   <body><main id="museum" aria-label="${t('Lawatan muzium tiga dimensi','Three-dimensional museum tour')}">
   <div id="stage"><canvas id="hall" tabindex="-1" aria-label="${t('Dewan interaktif. Gunakan W A S D untuk bergerak, seret untuk melihat dan tekan Enter untuk melihat pameran.','Interactive hall. Use W A S D to walk, drag to look and press Enter to inspect exhibits.')}"></canvas></div>
