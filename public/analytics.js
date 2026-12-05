@@ -29,12 +29,37 @@
     loader.async = true;
     loader.src = 'https://www.googletagmanager.com/gtag/js?id=' + stream;
     document.head.append(loader);
-    document.addEventListener('click', event => {
-      const link = event.target.closest?.('a[href]');
-      if (choice !== 'decline' && link?.origin === location.origin && /^\/(ms|en)\/beli\//.test(link.pathname)) {
-        tag('event', 'whatsapp_enquiry_click', {send_to: stream});
-      }
+    document.addEventListener('click', trackEnquiry);
+    document.addEventListener('auxclick', event => {
+      if (event.button === 1) trackEnquiry(event);
     });
+  }
+
+  function trackEnquiry(event) {
+    const link = event.target.closest?.('a[href]');
+    if (!link || choice === 'decline' || event.defaultPrevented) return;
+    const product = link.origin === location.origin && /^\/(ms|en)\/beli\//.test(link.pathname);
+    const contact = link.origin === 'https://wa.me' && /^\/\d+\/?$/.test(link.pathname);
+    if (!product && !contact) return;
+
+    const params = {send_to: stream, enquiry_type: product ? 'product' : 'contact'};
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+        (!link.target || link.target === '_self')) {
+      event.preventDefault();
+      const destination = link.href;
+      let navigated = false;
+      const proceed = () => {
+        if (navigated) return;
+        navigated = true;
+        clearTimeout(fallback);
+        location.assign(destination);
+      };
+      // Continue even when an extension blocks Google or the network stalls.
+      const fallback = setTimeout(proceed, 750);
+      params.event_callback = proceed;
+      params.event_timeout = 750;
+    }
+    tag('event', 'whatsapp_enquiry_click', params);
   }
 
   function promptChoice() {

@@ -12,7 +12,7 @@ export const posts = [
     source: legacy + '/2025/12/23/wnh-vlog2-duit-penjajahan-jepun-di-tanah-melayu/'
   },
   {
-    slug: 'harga-duit-lama-malaysia', kind: 'guide', art: 'grade',
+    slug: 'harga-duit-lama-malaysia', kind: 'guide', art: 'price-ledger',
     title: ['Cara semak harga duit lama Malaysia', 'How to compare Malaysian banknote and coin prices'],
     intro: ['Untuk membandingkan harga duit lama Malaysia, padankan keluaran, denominasi dan keadaan dengan rekod jualan bertarikh. Wang dengan nilai muka yang sama boleh datang daripada siri yang berbeza.', 'To compare Malaysian banknote and coin prices, match the issue, denomination and condition against a dated sale. Two pieces with the same face value can belong to different series.']
   },
@@ -29,7 +29,7 @@ export const posts = [
     source: legacy + '/2019/01/25/panduan-mengumpul-koleksi-duit-lama-syiling-wang-kertas/'
   },
   {
-    slug: 'syiling-kesultanan-melayu', kind: 'history', art: 'coins',
+    slug: 'syiling-kesultanan-melayu', kind: 'history', art: 'sultan',
     title: ['Syiling Kesultanan Melayu', 'Coins of the Malay Sultanates'],
     intro: ['Terokai syiling Kesultanan Melayu melalui catatan kolektor dalam arkib Warisan Numismatic House.', 'Explore coins of the Malay Sultanates through a collector’s notes in the Warisan Numismatic House archive.'],
     source: legacy + '/2025/11/29/syilling-kesultanan-melayu/'

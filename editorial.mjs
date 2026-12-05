@@ -167,9 +167,11 @@ export function editorial(page, { en = false, slug, whatsapp } = {}) {
     const related = posts.filter((entry) => entry.kind === post.kind && entry !== post);
     const recommendations = [...related, ...posts.filter((entry) => entry !== post && !related.includes(entry))].slice(0, 2);
     return `<p class="ed-crumb"><a href="${path('blog')}">Blog</a> <span aria-hidden="true">›</span> ${categories[post.kind]}</p>
-      <header class="ed-hero ed-center ed-article-heading"><div class="ed-hero-copy"><p class="ed-kicker">${categories[post.kind]}</p><h1>${post.title[loc]}</h1></div></header>
-      <div class="ed-article-image">${post.videoId ? '<img src="/media/vlog2-editorial.webp" alt="">' : photo(post.hero ?? post.art)}</div>
-      <div class="ed-layout ed-article-layout"><article class="ed-prose"><p class="ed-lead">${post.intro[loc]}</p>
+      <header class="ed-article-heading">
+        <div class="ed-article-intro"><p class="ed-kicker">${categories[post.kind]}</p><h1>${post.title[loc]}</h1><p>${post.intro[loc]}</p></div>
+        <div class="ed-article-image">${post.videoId ? '<img src="/media/vlog2-editorial.webp" alt="">' : photo(post.hero ?? post.art, 'fetchpriority="high"', '(max-width: 760px) 94vw, 53vw')}</div>
+      </header>
+      <div class="ed-layout ed-article-layout"><article class="ed-prose">
       ${video}${infographic}${inside}
       <section class="ed-references" id="rujukan"><h2>${t('Rujukan', 'References')}</h2><ul>${sourceLinks}${sourceArchive}</ul></section></article>
       <aside class="ed-sidebar ed-panel"><h2>${t('Dalam Artikel Ini', 'In This Article')}</h2><nav aria-label="${t('Kandungan artikel', 'Article contents')}">${contents}</nav></aside></div>

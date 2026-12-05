@@ -36,6 +36,7 @@ export const recreatedWidths = {
   'ed-feature.webp': 1772,
   'ed-gallery.webp': 1864,
   'ed-grade.webp': 1672,
+  'ed-price-ledger.webp': 1774,
   'ed-heritage.webp': 1510,
   'ed-history.webp': 1122,
   'ed-historyroom.webp': 1564,
