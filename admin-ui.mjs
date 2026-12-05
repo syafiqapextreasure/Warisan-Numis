@@ -76,7 +76,7 @@ export function adminPage(loggedIn) {
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>${loggedIn ? 'Inventory' : 'Admin sign-in'} | Warisan Vault Numismatic</title>
+  <title>${loggedIn ? 'Inventory' : 'Admin Sign-In'} | Warisan Vault Numismatic</title>
   <link rel="icon" href="/media/warisan-vault-emblem.webp">
   <link rel="stylesheet" href="/admin-panel.css">
   <script defer src="/admin-panel.js"></script>
@@ -87,7 +87,7 @@ export function adminPage(loggedIn) {
   ${loggedIn ? inventoryEditor() : `
   <main id="main" class="login-wrap">
     <form method="post" action="/admin/login" class="login">
-      <h1>Admin sign-in</h1>
+      <h1>Admin Sign-In</h1>
       <p id="login-error" role="alert" hidden>Sign-in failed. Check your username and password.</p>
       <label for="username">Username<input name="username" id="username" autocomplete="username" required></label>
       <label for="password">Password<input name="password" id="password" type="password" autocomplete="current-password" required></label>

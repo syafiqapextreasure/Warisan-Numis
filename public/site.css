@@ -35,6 +35,10 @@
 }
 
 /* Warisan Vault identity */
+:where(h1,h2,h3,h4,h5,h6,summary,.shop-blog-banner strong,.ed-sidebar nav a,.ed-article-graphic li strong) {
+  text-transform: capitalize;
+}
+
 .mast-in {
   gap: clamp(.7rem, 1.5vw, 1.5rem);
   padding: .48rem clamp(1rem, 4.5vw, 4rem);

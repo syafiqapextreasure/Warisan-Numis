@@ -2,6 +2,7 @@ import { responsiveImageAttributes } from './responsive-images.mjs';
 
 export const escape = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const brandName = 'Warisan Vault Numismatic';
+export const titleCase = text => text.replace(/(^|[^\p{L}\p{M}\p{N}'’])(\p{Ll})/gu, (_, separator, first) => separator + first.toUpperCase());
 export const brandLogo = '/media/warisan-vault-logo.png';
 export const brandShareImage = '/media/museum-entrance-share.jpg';
 export const entranceAlt = en => en ? 'Entrance to the Warisan Vault Numismatic 3D museum' : 'Pintu masuk muzium 3D Warisan Vault Numismatic';

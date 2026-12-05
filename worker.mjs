@@ -4,7 +4,7 @@ import {shop,demoItems} from './shop.mjs';
 import {editorial,editorialTitle,hasArticle} from './editorial.mjs';
 import {posts} from './editorial-content.mjs';
 import {museumPage} from './museum/page.mjs';
-import {brandName,escape,frame,names} from './layout.mjs';
+import {brandName,escape,frame,names,titleCase} from './layout.mjs';
 import {pageDescription,structuredData} from './discovery.mjs';
 import {signature,snapshot} from './inventory.mjs';
 export {Inventory} from './inventory.mjs';
@@ -114,6 +114,7 @@ async function handler(request,env) {
    }
  }else if(isShop){content=shop(page,ctx);if(page==='item'){title=item.title;shareImage=item.image}if(page==='kategori')title=categories[slug][+en];}
  else {content=editorial(page,ctx);title=editorialTitle(page,ctx)||title;}
+ title=titleCase(title);
  const description=valid?pageDescription(ctx,title):title;
  const structured=valid&&page!=='beli'?structuredData(ctx,title,description):undefined;
  return html(frame({...ctx,metaTitle:title,description,structured,shareImage,noindex:!valid||page==='beli'||(demo&&isShop&&page!=='home')||['privasi','terma'].includes(page)},content),status);
