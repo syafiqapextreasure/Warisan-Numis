@@ -8,7 +8,8 @@ import {brandName,escape,frame,names,titleCase} from './layout.mjs';
 import {pageDescription,structuredData} from './discovery.mjs';
 import {signature,snapshot} from './inventory.mjs';
 export {Inventory} from './inventory.mjs';
-const collectionPages=new Set(['home','koleksi','item','kategori','arkib-terjual']);
+const stockDependentPages=new Set(['item','kategori','arkib-terjual']);
+const collectionPages=new Set(['home','koleksi',...stockDependentPages]);
 const categories={'duit-kertas':['Duit Kertas Malaysia','Malaysian banknotes'],syiling:['Syiling Malaysia','Malaysian coins'],'wang-dunia':['Wang Dunia','World banknotes'],'buku-aksesori':['Buku & Aksesori','Books and accessories']};
 const jsonHeaders={'Cache-Control':'no-store'};
 const html=(body,status=200)=>new Response(body,{status,headers:{...jsonHeaders,'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
@@ -20,7 +21,7 @@ const slugFor=page=>page==='home'?'':'/'+page;
 const generalPages=Object.keys(names).filter(k=>!['kategori','item','artikel'].includes(k));
 function sitemap(origin,data) {
  const cataloguePublic=data && !data.demo;
- const pages=generalPages.filter(page=>!['terma','privasi'].includes(page) && (cataloguePublic || page==='home' || !collectionPages.has(page)));
+ const pages=generalPages.filter(page=>!['terma','privasi'].includes(page) && (cataloguePublic || !stockDependentPages.has(page)));
  const routes=[...pages.map(slugFor),...posts.map(p=>'/blog/'+p.slug)];
  if(cataloguePublic) routes.push(...Object.keys(categories).map(s=>'/kategori/'+s),...data.items.map(i=>'/item/'+encodeURIComponent(i.sku)));
  const entries=routes.flatMap(route=>{
@@ -117,7 +118,7 @@ async function handler(request,env) {
  title=titleCase(title);
  const description=valid?pageDescription(ctx,title):title;
  const structured=valid&&page!=='beli'?structuredData(ctx,title,description):undefined;
- return html(frame({...ctx,metaTitle:title,description,structured,shareImage,noindex:!valid||page==='beli'||(demo&&isShop&&page!=='home')||['privasi','terma'].includes(page)},content),status);
+ return html(frame({...ctx,metaTitle:title,description,structured,shareImage,noindex:!valid||page==='beli'||(demo&&stockDependentPages.has(page))||['privasi','terma'].includes(page)},content),status);
 }
 export default {fetch:handler,async scheduled(event,env){if(live(env))await snapshot(env,true)}};
 

@@ -14,6 +14,28 @@ test('public production aliases keep one search origin and preserve paths and qu
  const sitemap=await (await worker.fetch(new Request('https://www.warisanvault.com/sitemap.xml'),{})).text();
  assert.match(sitemap,/\/ms\/blog\/harga-duit-lama-malaysia/);assert.doesNotMatch(sitemap,/\/item\/CONTOH/);
 });
+test('both collection landing pages are indexable even with preview stock',async()=>{
+ const origin='https://www.warisanvault.com';
+ const get=path=>worker.fetch(new Request(origin+path),{});
+ const sitemap=await (await get('/sitemap.xml')).text();
+ for(const lang of ['ms','en']){
+   const base='/'+lang;
+   const url=origin+base+'/koleksi';
+   const response=await get(base+'/koleksi');
+   assert.equal(response.status,200);
+   const document=await response.text();
+   assert.match(document,/<meta name="robots" content="index,follow/);
+   assert.ok(document.includes('<link rel="canonical" href="'+url+'">'));
+   assert.ok(sitemap.includes('<loc>'+url+'</loc>'));
+   assert.match(document,/id="shop-results" data-nosnippet/);
+   for(const page of ['/item/CONTOH-0001','/kategori/syiling','/arkib-terjual']){
+     const preview=await get(base+page);
+     assert.equal(preview.status,200);
+     assert.match(await preview.text(),/<meta name="robots" content="noindex,follow/);
+     assert.ok(!sitemap.includes('<loc>'+origin+base+page+'</loc>'));
+   }
+ }
+});
 test('only valid public inventory is exposed and missing stock cannot be offered',()=>{
  const [item]=cleanRows([row,{...row,publication:'DRAFT'}]);assert.equal(item.price,25);assert.equal(item.private_cost,undefined);
  for(const update of [{qty:0},{qty:-1},{status:'unexpected'}])assert.equal(cleanRows([{...row,...update}])[0].status,'UNKNOWN');

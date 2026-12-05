@@ -112,7 +112,7 @@ function listing(page, ctx) {
               </select>
             </label>
           </div>
-          <div class="shop-grid" id="shop-results">${list.map((item) => card(item, en, demo, initialCategory && item.category !== initialCategory, listingSizes)).join('')}</div>
+          <div class="shop-grid" id="shop-results"${demo ? ' data-nosnippet' : ''}>${list.map((item) => card(item, en, demo, initialCategory && item.category !== initialCategory, listingSizes)).join('')}</div>
           <p id="shop-empty" ${itemCount ? 'hidden' : ''}>${emptyText}</p>
           <p class="shop-archive"><a href="/${base}/${sold ? 'koleksi' : 'arkib-terjual'}">${sold ? t('Lihat Koleksi', 'View collection') : l.archive} ›</a></p>
         </section>
